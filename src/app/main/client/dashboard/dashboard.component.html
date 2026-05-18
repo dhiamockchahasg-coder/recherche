@@ -1,0 +1,169 @@
+<div class="space-y-lg">
+  <!-- Dashboard Header -->
+  <div class="flex justify-between items-end">
+    <div>
+      <h3 class="font-headline-lg text-headline-lg text-primary">Vue d'ensemble</h3>
+      <p class="font-body-md text-on-surface-variant/60 mt-1">Dernière mise à jour à 09:42</p>
+    </div>
+    <div class="flex items-center gap-sm">
+      <button class="px-5 py-2 border border-outline-variant rounded-full font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors">Exporter</button>
+      <button class="px-5 py-2 bg-primary text-on-primary rounded-full font-label-md text-label-md hover:bg-primary/90 transition-all shadow-sm">Nouveau Client</button>
+    </div>
+  </div>
+  
+  <!-- Compact Horizontal Statistics -->
+  <div class="bg-white border border-outline-variant rounded-xl divide-x divide-outline-variant grid grid-cols-4">
+    <div class="p-md text-center">
+      <p class="text-on-surface-variant font-label-sm uppercase tracking-wider mb-1">Total Clients</p>
+      <div class="flex items-baseline justify-center gap-2">
+        <span class="text-3xl font-bold text-primary">1,284</span>
+        <span class="text-compliant-green text-[12px] font-semibold">+12%</span>
+      </div>
+    </div>
+    <div class="p-md text-center">
+      <p class="text-on-surface-variant font-label-sm uppercase tracking-wider mb-1">À Risque</p>
+      <div class="flex items-baseline justify-center gap-2">
+        <span class="text-3xl font-bold text-risk-red">18</span>
+        <span class="px-1.5 py-0.5 bg-red-50 text-risk-red text-[10px] font-bold rounded uppercase">Action</span>
+      </div>
+    </div>
+    <div class="p-md text-center">
+      <p class="text-on-surface-variant font-label-sm uppercase tracking-wider mb-1">Alertes Actives</p>
+      <div class="flex items-baseline justify-center gap-2">
+        <span class="text-3xl font-bold text-warning-orange">42</span>
+        <span class="text-on-surface-variant/40 text-[12px]">6 crit.</span>
+      </div>
+    </div>
+    <div class="p-md text-center">
+      <p class="text-on-surface-variant font-label-sm uppercase tracking-wider mb-1">Scans / Jour</p>
+      <div class="flex items-baseline justify-center gap-2">
+        <span class="text-3xl font-bold text-primary">3,490</span>
+        <span class="text-compliant-green material-symbols-outlined text-[16px]" data-icon="check_circle">check_circle</span>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Main Grid -->
+  <div class="grid grid-cols-12 gap-lg items-start">
+    <!-- Simplified Table -->
+    <div class="col-span-8 bg-white border border-outline-variant rounded-xl overflow-hidden">
+      <div class="p-md border-b border-outline-variant flex justify-between items-center">
+        <h4 class="font-headline-sm text-[18px] font-semibold">Alertes Critiques</h4>
+        <a class="text-secondary font-label-md text-label-md hover:underline" href="#">Voir tout</a>
+      </div>
+      <table class="w-full">
+        <thead class="bg-surface-container-low/50">
+          <tr>
+            <th class="px-md py-3 text-left font-label-sm text-on-surface-variant/60 uppercase tracking-wider">Client</th>
+            <th class="px-md py-3 text-left font-label-sm text-on-surface-variant/60 uppercase tracking-wider">Type de Risque</th>
+            <th class="px-md py-3 text-right font-label-sm text-on-surface-variant/60 uppercase tracking-wider">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-outline-variant/30">
+          <tr class="hover:bg-surface-container-low transition-colors group">
+            <td class="px-md py-4">
+              <div class="flex items-center gap-sm">
+                <div class="w-8 h-8 rounded-full bg-primary/5 flex items-center justify-center font-semibold text-primary text-xs">MB</div>
+                <span class="font-label-md text-primary font-medium">Michel Bernard</span>
+              </div>
+            </td>
+            <td class="px-md py-4">
+              <span class="text-risk-red text-sm font-medium flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-risk-red"></span>
+                Sanction Match
+              </span>
+            </td>
+            <td class="px-md py-4 text-right">
+              <button class="px-4 py-1.5 bg-surface-container-high border border-outline-variant rounded-lg text-sm font-medium hover:bg-primary hover:text-white hover:border-primary transition-all">Analyser</button>
+            </td>
+          </tr>
+          <tr class="hover:bg-surface-container-low transition-colors group">
+            <td class="px-md py-4">
+              <div class="flex items-center gap-sm">
+                <div class="w-8 h-8 rounded-full bg-primary/5 flex items-center justify-center font-semibold text-primary text-xs">SL</div>
+                <span class="font-label-md text-primary font-medium">Sophie Leroy</span>
+              </div>
+            </td>
+            <td class="px-md py-4">
+              <span class="text-warning-orange text-sm font-medium flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-warning-orange"></span>
+                Profil PEP
+              </span>
+            </td>
+            <td class="px-md py-4 text-right">
+              <button class="px-4 py-1.5 bg-surface-container-high border border-outline-variant rounded-lg text-sm font-medium hover:bg-primary hover:text-white hover:border-primary transition-all">Analyser</button>
+            </td>
+          </tr>
+          <tr class="hover:bg-surface-container-low transition-colors group">
+            <td class="px-md py-4">
+              <div class="flex items-center gap-sm">
+                <div class="w-8 h-8 rounded-full bg-primary/5 flex items-center justify-center font-semibold text-primary text-xs">PR</div>
+                <span class="font-label-md text-primary font-medium">Pierre Roussel</span>
+              </div>
+            </td>
+            <td class="px-md py-4">
+              <span class="text-risk-red text-sm font-medium flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-risk-red"></span>
+                Embargo
+              </span>
+            </td>
+            <td class="px-md py-4 text-right">
+              <button class="px-4 py-1.5 bg-surface-container-high border border-outline-variant rounded-lg text-sm font-medium hover:bg-primary hover:text-white hover:border-primary transition-all">Analyser</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <!-- Side Progress Panel -->
+    <div class="col-span-4 space-y-md">
+      <div class="bg-white border border-outline-variant rounded-xl p-md">
+        <h4 class="font-label-sm uppercase tracking-widest text-on-surface-variant/60 mb-md">Progression Scan</h4>
+        <div class="flex justify-between items-end mb-2">
+          <span class="text-3xl font-bold">85%</span>
+          <span class="text-sm text-on-surface-variant mb-1">Portefeuille</span>
+        </div>
+        <div class="h-1.5 bg-surface-container-low rounded-full overflow-hidden">
+          <div class="h-full bg-primary rounded-full" style="width: 85%"></div>
+        </div>
+        <p class="text-[12px] text-on-surface-variant/60 mt-3 flex items-center gap-1">
+          <span class="material-symbols-outlined text-[14px]" data-icon="timer">timer</span>
+          Fin prévue : 10:15
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Compact Audit Log -->
+  <div class="bg-surface-container-low/30 border border-outline-variant rounded-xl p-md">
+    <h4 class="font-label-sm uppercase tracking-widest text-on-surface-variant/60 mb-md">Journal d'Audit</h4>
+    <div class="space-y-4">
+      <div class="flex items-start gap-4">
+        <span class="mt-1 w-2 h-2 rounded-full bg-compliant-green shrink-0"></span>
+        <div class="flex-1 flex justify-between items-baseline gap-4">
+          <p class="text-sm font-medium text-primary">Scan quotidien terminé <span class="text-on-surface-variant font-normal">— 3,490 dossiers analysés</span></p>
+          <span class="text-[11px] text-on-surface-variant/40 whitespace-nowrap">08:30</span>
+        </div>
+      </div>
+      <div class="flex items-start gap-4">
+        <span class="mt-1 w-2 h-2 rounded-full bg-warning-orange shrink-0"></span>
+        <div class="flex-1 flex justify-between items-baseline gap-4">
+          <p class="text-sm font-medium text-primary">Mise à jour OFAC/UE <span class="text-on-surface-variant font-normal">— 14 nouvelles entrées critiques</span></p>
+          <span class="text-[11px] text-on-surface-variant/40 whitespace-nowrap">04:15</span>
+        </div>
+      </div>
+      <div class="flex items-start gap-4">
+        <span class="mt-1 w-2 h-2 rounded-full bg-primary shrink-0"></span>
+        <div class="flex-1 flex justify-between items-baseline gap-4">
+          <p class="text-sm font-medium text-primary">Rapport ACPR généré <span class="text-on-surface-variant font-normal">— Prêt pour révision</span></p>
+          <span class="text-[11px] text-on-surface-variant/40 whitespace-nowrap">Hier, 17:45</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Compact FAB -->
+<button class="fixed bottom-lg right-lg w-12 h-12 bg-primary text-white rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition-transform z-50">
+  <span class="material-symbols-outlined text-[20px]" data-icon="bolt">bolt</span>
+</button>

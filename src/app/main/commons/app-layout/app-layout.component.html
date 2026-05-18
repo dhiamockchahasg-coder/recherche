@@ -1,0 +1,15 @@
+<div class="min-h-screen bg-background">
+  <!-- Sidebar -->
+  <app-sidebar></app-sidebar>
+  
+  <!-- Main Layout Wrapper -->
+  <div class="ml-[260px] min-h-screen flex flex-col">
+    <!-- Topbar -->
+    <app-topbar></app-topbar>
+    
+    <!-- Page Content Container -->
+    <main class="flex-1 p-lg max-w-container-max mx-auto w-full">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

@@ -1,0 +1,286 @@
+<div class="space-y-lg">
+  <!-- Header Section -->
+  <div class="mb-lg flex justify-between items-end">
+    <div>
+      <h3 class="font-headline-lg text-headline-lg text-primary">Vue d'ensemble de la conformité</h3>
+      <p class="font-body-md text-on-surface-variant">Dernière mise à jour : Aujourd'hui à 09:42</p>
+    </div>
+    <div class="flex items-center gap-sm">
+      <button class="flex items-center gap-xs px-4 py-2 border border-outline-variant rounded-lg font-label-md text-label-md hover:bg-surface-container-high transition-colors">
+        <span class="material-symbols-outlined text-[20px]" data-icon="file_download">file_download</span>
+        Exporter le rapport
+      </button>
+      <button class="flex items-center gap-xs px-4 py-2 bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity">
+        <span class="material-symbols-outlined text-[20px]" data-icon="add">add</span>
+        Nouveau Client
+      </button>
+    </div>
+  </div>
+  
+  <!-- Summary Cards Bento Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter mb-lg">
+    <div class="bg-surface-container-lowest border border-surface-border p-md rounded-xl">
+      <div class="flex justify-between items-start mb-sm">
+        <span class="p-2 bg-surface-container-low rounded-lg text-primary">
+          <span class="material-symbols-outlined" data-icon="group">group</span>
+        </span>
+        <span class="text-compliant-green font-label-sm">+12% vs mois dernier</span>
+      </div>
+      <p class="font-label-md text-label-md text-on-surface-variant">Total Clients</p>
+      <p class="font-display-lg text-display-lg text-primary mt-base">1,284</p>
+    </div>
+    <div class="bg-surface-container-lowest border border-surface-border p-md rounded-xl">
+      <div class="flex justify-between items-start mb-sm">
+        <span class="p-2 bg-red-50 rounded-lg text-risk-red">
+          <span class="material-symbols-outlined" data-icon="gpp_maybe">gpp_maybe</span>
+        </span>
+        <span class="text-risk-red font-label-sm">Action requise</span>
+      </div>
+      <p class="font-label-md text-label-md text-on-surface-variant">Clients à Risque</p>
+      <p class="font-display-lg text-display-lg text-risk-red mt-base">18</p>
+    </div>
+    <div class="bg-surface-container-lowest border border-surface-border p-md rounded-xl">
+      <div class="flex justify-between items-start mb-sm">
+        <span class="p-2 bg-orange-50 rounded-lg text-warning-orange">
+          <span class="material-symbols-outlined" data-icon="warning">warning</span>
+        </span>
+        <span class="text-warning-orange font-label-sm">6 critiques</span>
+      </div>
+      <p class="font-label-md text-label-md text-on-surface-variant">Alertes Actives</p>
+      <p class="font-display-lg text-display-lg text-warning-orange mt-base">42</p>
+    </div>
+    <div class="bg-surface-container-lowest border border-surface-border p-md rounded-xl">
+      <div class="flex justify-between items-start mb-sm">
+        <span class="p-2 bg-blue-50 rounded-lg text-secondary">
+          <span class="material-symbols-outlined" data-icon="verified">verified</span>
+        </span>
+        <span class="text-on-surface-variant font-label-sm">100% complété</span>
+      </div>
+      <p class="font-label-md text-label-md text-on-surface-variant">Scans du Jour</p>
+      <p class="font-display-lg text-display-lg text-primary mt-base">3,490</p>
+    </div>
+  </div>
+  
+  <!-- Main Insights Section -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+    <!-- Compliance Stats & Progress -->
+    <div class="lg:col-span-1 space-y-gutter">
+      <!-- Progress Card -->
+      <div class="bg-white border border-surface-border p-md rounded-xl">
+        <h4 class="font-headline-sm text-headline-sm text-primary mb-md">Progression du Scan Journalier</h4>
+        <div class="space-y-sm">
+          <div class="flex justify-between font-label-sm">
+            <span class="text-on-surface-variant">Analyse du portefeuille</span>
+            <span class="text-primary font-bold">85%</span>
+          </div>
+          <div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden">
+            <div class="bg-secondary h-full rounded-full" style="width: 85%"></div>
+          </div>
+          <div class="flex items-center gap-xs text-on-surface-variant opacity-70">
+            <span class="material-symbols-outlined text-[16px]" data-icon="schedule">schedule</span>
+            <span class="text-label-sm font-label-sm">Estimation de fin : 10h15</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Risk Distribution Chart -->
+      <div class="bg-white border border-surface-border p-md rounded-xl">
+        <h4 class="font-headline-sm text-headline-sm text-primary mb-lg">Répartition des Risques</h4>
+        <div class="flex flex-col items-center">
+          <div class="relative w-48 h-48 rounded-full border-[16px] border-surface-container-low flex items-center justify-center">
+            <!-- Simulated Donut Chart using conic-gradient or simple styling -->
+            <div class="absolute inset-0 rounded-full border-[16px] border-compliant-green" style="clip-path: polygon(50% 50%, 50% 0, 100% 0, 100% 100%, 0 100%, 0 40%)"></div>
+            <div class="absolute inset-0 rounded-full border-[16px] border-warning-orange" style="clip-path: polygon(50% 50%, 0 40%, 0 0, 40% 0)"></div>
+            <div class="absolute inset-0 rounded-full border-[16px] border-risk-red" style="clip-path: polygon(50% 50%, 40% 0, 50% 0)"></div>
+            <div class="text-center">
+              <p class="font-headline-md text-headline-md leading-none">1,284</p>
+              <p class="font-label-sm text-label-sm text-on-surface-variant">Dossiers</p>
+            </div>
+          </div>
+          <div class="mt-lg w-full space-y-sm">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-xs">
+                <span class="w-3 h-3 rounded-full bg-compliant-green"></span>
+                <span class="font-label-md text-label-md">Risque Faible</span>
+              </div>
+              <span class="font-label-md text-label-md">1,120</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-xs">
+                <span class="w-3 h-3 rounded-full bg-warning-orange"></span>
+                <span class="font-label-md text-label-md">Risque Moyen</span>
+              </div>
+              <span class="font-label-md text-label-md">146</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-xs">
+                <span class="w-3 h-3 rounded-full bg-risk-red"></span>
+                <span class="font-label-md text-label-md">Risque Élevé</span>
+              </div>
+              <span class="font-label-md text-label-md">18</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Recent Critical Alerts Table -->
+    <div class="lg:col-span-2">
+      <div class="bg-white border border-surface-border rounded-xl flex flex-col h-full">
+        <div class="p-md border-b border-surface-border flex justify-between items-center">
+          <h4 class="font-headline-sm text-headline-sm text-primary">Alertes Critiques Récentes</h4>
+          <a class="text-secondary font-label-md text-label-md hover:underline" href="#">Voir tout</a>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left">
+            <thead class="bg-surface-container-low">
+              <tr>
+                <th class="px-md py-3 font-label-md text-label-md text-on-surface-variant">Client</th>
+                <th class="px-md py-3 font-label-md text-label-md text-on-surface-variant">Type de Risque</th>
+                <th class="px-md py-3 font-label-md text-label-md text-on-surface-variant">Score</th>
+                <th class="px-md py-3 font-label-md text-label-md text-on-surface-variant text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-surface-border">
+              <tr class="hover:bg-surface-container transition-colors">
+                <td class="px-md py-4">
+                  <div class="flex items-center gap-sm">
+                    <div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center font-bold text-primary text-[12px]">MB</div>
+                    <span class="font-label-md text-label-md text-primary">Michel Bernard</span>
+                  </div>
+                </td>
+                <td class="px-md py-4">
+                  <span class="px-2 py-1 bg-red-50 text-risk-red text-[12px] font-bold rounded border border-red-100 flex items-center gap-1 w-fit">
+                    <span class="material-symbols-outlined text-[14px]" data-icon="person_search">person_search</span>
+                    Sanction Match
+                  </span>
+                </td>
+                <td class="px-md py-4">
+                  <div class="flex items-center gap-xs">
+                    <span class="font-label-md text-label-md">94%</span>
+                    <div class="w-16 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                      <div class="bg-risk-red h-full" style="width: 94%"></div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-md py-4 text-right">
+                  <button class="bg-primary text-on-primary px-3 py-1.5 rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity">Investiguer</button>
+                </td>
+              </tr>
+              <tr class="hover:bg-surface-container transition-colors">
+                <td class="px-md py-4">
+                  <div class="flex items-center gap-sm">
+                    <div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center font-bold text-primary text-[12px]">SL</div>
+                    <span class="font-label-md text-label-md text-primary">Sophie Leroy</span>
+                  </div>
+                </td>
+                <td class="px-md py-4">
+                  <span class="px-2 py-1 bg-orange-50 text-warning-orange text-[12px] font-bold rounded border border-orange-100 flex items-center gap-1 w-fit">
+                    <span class="material-symbols-outlined text-[14px]" data-icon="policy">policy</span>
+                    Profil PEP
+                  </span>
+                </td>
+                <td class="px-md py-4">
+                  <div class="flex items-center gap-xs">
+                    <span class="font-label-md text-label-md">88%</span>
+                    <div class="w-16 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                      <div class="bg-warning-orange h-full" style="width: 88%"></div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-md py-4 text-right">
+                  <button class="bg-primary text-on-primary px-3 py-1.5 rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity">Investiguer</button>
+                </td>
+              </tr>
+              <tr class="hover:bg-surface-container transition-colors">
+                <td class="px-md py-4">
+                  <div class="flex items-center gap-sm">
+                    <div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center font-bold text-primary text-[12px]">AG</div>
+                    <span class="font-label-md text-label-md text-primary">Alain Gauthier</span>
+                  </div>
+                </td>
+                <td class="px-md py-4">
+                  <span class="px-2 py-1 bg-red-50 text-risk-red text-[12px] font-bold rounded border border-red-100 flex items-center gap-1 w-fit">
+                    <span class="material-symbols-outlined text-[14px]" data-icon="payments">payments</span>
+                    Flux Suspect
+                  </span>
+                </td>
+                <td class="px-md py-4">
+                  <div class="flex items-center gap-xs">
+                    <span class="font-label-md text-label-md">76%</span>
+                    <div class="w-16 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                      <div class="bg-risk-red h-full" style="width: 76%"></div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-md py-4 text-right">
+                  <button class="bg-primary text-on-primary px-3 py-1.5 rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity">Investiguer</button>
+                </td>
+              </tr>
+              <tr class="hover:bg-surface-container transition-colors">
+                <td class="px-md py-4">
+                  <div class="flex items-center gap-sm">
+                    <div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center font-bold text-primary text-[12px]">CJ</div>
+                    <span class="font-label-md text-label-md text-primary">Claire Joly</span>
+                  </div>
+                </td>
+                <td class="px-md py-4">
+                  <span class="px-2 py-1 bg-orange-50 text-warning-orange text-[12px] font-bold rounded border border-orange-100 flex items-center gap-1 w-fit">
+                    <span class="material-symbols-outlined text-[14px]" data-icon="public">public</span>
+                    Média Adverses
+                  </span>
+                </td>
+                <td class="px-md py-4">
+                  <div class="flex items-center gap-xs">
+                    <span class="font-label-md text-label-md">72%</span>
+                    <div class="w-16 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                      <div class="bg-warning-orange h-full" style="width: 72%"></div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-md py-4 text-right">
+                  <button class="bg-primary text-on-primary px-3 py-1.5 rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity">Investiguer</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-auto p-md bg-surface-container-low border-t border-surface-border text-center">
+          <p class="font-body-sm text-body-sm text-on-surface-variant">5 alertes critiques supplémentaires en attente.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Audit Trail Section -->
+  <div class="mt-lg">
+    <div class="bg-white border border-surface-border p-md rounded-xl">
+      <h4 class="font-headline-sm text-headline-sm text-primary mb-lg">Journal d'Audit Réglementaire</h4>
+      <div class="relative">
+        <div class="absolute left-[15px] top-0 bottom-0 w-0.5 bg-surface-container-high"></div>
+        <div class="space-y-lg relative">
+          <div class="flex gap-md">
+            <div class="w-8 h-8 rounded-full bg-compliant-green flex items-center justify-center z-10 shrink-0">
+              <span class="material-symbols-outlined text-white text-[18px]" data-icon="check">check</span>
+            </div>
+            <div>
+              <p class="font-label-md text-label-md text-primary">Scan quotidien terminé avec succès</p>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">3,490 dossiers analysés sans erreur technique.</p>
+              <span class="text-[12px] text-outline">Aujourd'hui, 08:30</span>
+            </div>
+          </div>
+          <div class="flex gap-md">
+            <div class="w-8 h-8 rounded-full bg-warning-orange flex items-center justify-center z-10 shrink-0">
+              <span class="material-symbols-outlined text-white text-[18px]" data-icon="info">info</span>
+            </div>
+            <div>
+              <p class="font-label-md text-label-md text-primary">Mise à jour des listes de sanctions (OFAC/UE)</p>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">Synchronisation effectuée avec 14 nouvelles entrées critiques.</p>
+              <span class="text-[12px] text-outline">Aujourd'hui, 04:15</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

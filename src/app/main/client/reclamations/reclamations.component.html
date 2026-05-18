@@ -1,0 +1,185 @@
+<div class="space-y-lg">
+  <!-- Page Header -->
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-lg gap-md">
+    <div>
+      <h2 class="font-headline-lg text-headline-lg text-primary">Gestion des Réclamations</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant">Vue d'ensemble de la conformité et du suivi client.</p>
+    </div>
+    <div class="flex gap-sm">
+      <button class="flex items-center gap-xs px-sm py-2 bg-secondary text-on-secondary rounded-lg font-label-md text-label-md hover:opacity-90 transition-all">
+        <span class="material-symbols-outlined text-[20px]">add</span>
+        Nouvelle Réclamation
+      </button>
+    </div>
+  </div>
+  
+  <!-- Simplified Progression View -->
+  <div class="bg-white border border-surface-border rounded-xl p-md mb-xl">
+    <div class="flex items-center justify-between gap-md overflow-x-auto pb-xs">
+      <div class="flex items-center gap-sm min-w-max">
+        <div class="flex items-center gap-xs">
+          <span class="w-8 h-8 rounded-full bg-compliant-green/10 text-compliant-green flex items-center justify-center font-bold text-xs">01</span>
+          <span class="font-label-md text-label-md text-primary">Reçues (3)</span>
+        </div>
+        <div class="h-[2px] w-12 bg-outline-variant"></div>
+        <div class="flex items-center gap-xs">
+          <span class="w-8 h-8 rounded-full bg-secondary text-white flex items-center justify-center font-bold text-xs">02</span>
+          <span class="font-label-md text-label-md text-primary font-bold">En Analyse (1)</span>
+        </div>
+        <div class="h-[2px] w-12 bg-outline-variant"></div>
+        <div class="flex items-center gap-xs">
+          <span class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-bold text-xs">03</span>
+          <span class="font-label-md text-label-md text-on-surface-variant">Attente Client (2)</span>
+        </div>
+        <div class="h-[2px] w-12 bg-outline-variant"></div>
+        <div class="flex items-center gap-xs">
+          <span class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-bold text-xs">04</span>
+          <span class="font-label-md text-label-md text-on-surface-variant">Résolues (14)</span>
+        </div>
+      </div>
+      <div class="flex gap-sm border-l border-outline-variant pl-md">
+        <button class="p-2 text-on-surface-variant hover:bg-surface-container rounded-lg transition-colors">
+          <span class="material-symbols-outlined">search</span>
+        </button>
+        <button class="p-2 text-on-surface-variant hover:bg-surface-container rounded-lg transition-colors">
+          <span class="material-symbols-outlined">filter_list</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+    <!-- Left: Case Details & Simplified Timeline (8 columns) -->
+    <div class="lg:col-span-8 space-y-gutter">
+      <div class="bg-white border border-surface-border rounded-xl p-lg shadow-sm">
+        <div class="flex justify-between items-start mb-lg">
+          <div>
+            <div class="flex items-center gap-sm mb-xs">
+              <h3 class="font-headline-md text-headline-md text-primary">Dossier CL-2023-085</h3>
+              <span class="px-2 py-0.5 bg-warning-orange/10 text-warning-orange font-label-sm text-[10px] font-bold rounded uppercase border border-warning-orange/20">Analyse</span>
+            </div>
+            <p class="font-body-md text-body-md text-primary font-medium">SARL Trans-Logistique</p>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">Objet : Contestation d'indemnisation - Vol de cargaison</p>
+          </div>
+          <div class="flex items-center gap-xs bg-risk-red/5 px-3 py-1.5 rounded-lg border border-risk-red/20">
+            <span class="material-symbols-outlined text-[18px] text-risk-red">priority_high</span>
+            <span class="text-xs font-bold text-risk-red uppercase">Urgent</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-md py-md border-t border-b border-surface-border mb-lg">
+          <div>
+            <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Expert Assigné</p>
+            <p class="font-label-md text-label-md text-primary">Alice Morel</p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Limite ACPR</p>
+            <p class="font-label-md text-label-md text-risk-red font-bold">14 Déc. 2023</p>
+          </div>
+        </div>
+        
+        <!-- Simplified Timeline -->
+        <div>
+          <h4 class="font-label-sm text-label-sm font-bold text-on-surface-variant uppercase mb-md tracking-wider">État d'avancement</h4>
+          <div class="space-y-sm">
+            <div class="flex items-start gap-md p-sm bg-surface-container-low rounded-lg border border-outline-variant/30">
+              <div class="mt-1 w-6 h-6 rounded-full bg-compliant-green flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-white text-[14px]" style="font-variation-settings: 'FILL' 1;">check</span>
+              </div>
+              <div>
+                <p class="font-label-md text-label-md text-primary font-bold">Dernière étape complétée</p>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">Passage en Analyse — Assigné à l'expert Alice Morel (15 Oct 2023, 14:30)</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-md p-sm bg-white rounded-lg border-2 border-dashed border-outline-variant">
+              <div class="mt-1 w-6 h-6 rounded-full bg-secondary flex items-center justify-center shrink-0">
+                <div class="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+              </div>
+              <div>
+                <p class="font-label-md text-label-md text-secondary font-bold">Prochaine étape attendue</p>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">Proposition de résolution ou demande de complément d'information.</p>
+              </div>
+            </div>
+          </div>
+          <button class="mt-sm text-secondary font-label-sm text-label-sm hover:underline">Voir l'historique complet des actions</button>
+        </div>
+      </div>
+      
+      <!-- Recent Activity/Documents -->
+      <div class="bg-white border border-surface-border rounded-xl p-lg">
+        <div class="flex justify-between items-center mb-md">
+          <h4 class="font-label-md text-label-md text-primary">Dernières Pièces Jointes</h4>
+          <button class="text-secondary font-label-sm text-label-sm">+ Ajouter</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-sm">
+          <div class="flex items-center justify-between p-sm border border-surface-border rounded-lg hover:bg-surface-container transition-colors group cursor-pointer">
+            <div class="flex items-center gap-xs">
+              <span class="material-symbols-outlined text-risk-red">picture_as_pdf</span>
+              <div>
+                <p class="font-label-sm text-label-sm text-primary">Courrier_Reclam.pdf</p>
+                <p class="text-[10px] text-on-surface-variant">14/10/23</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-outline-variant group-hover:text-primary">download</span>
+          </div>
+          <div class="flex items-center justify-between p-sm border border-surface-border rounded-lg hover:bg-surface-container transition-colors group cursor-pointer">
+            <div class="flex items-center gap-xs">
+              <span class="material-symbols-outlined text-secondary">image</span>
+              <div>
+                <p class="font-label-sm text-label-sm text-primary">Photo_Dommage_01.jpg</p>
+                <p class="text-[10px] text-on-surface-variant">14/10/23</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-outline-variant group-hover:text-primary">download</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Right: Action Panel (4 columns) -->
+    <div class="lg:col-span-4 space-y-gutter">
+      <!-- Management Actions -->
+      <div class="bg-white border border-surface-border rounded-xl p-lg shadow-sm">
+        <h4 class="font-label-sm text-label-sm font-bold text-on-surface-variant uppercase mb-md tracking-wider">Actions de décision</h4>
+        <div class="space-y-sm">
+          <button class="w-full flex items-center justify-center gap-sm px-md py-3 bg-secondary text-on-secondary rounded-lg font-label-md text-label-md hover:opacity-90 transition-all shadow-sm">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+            Clôturer le dossier
+          </button>
+          <button class="w-full flex items-center justify-center gap-sm px-md py-3 bg-white border border-warning-orange text-warning-orange rounded-lg font-label-md text-label-md hover:bg-warning-orange/5 transition-all">
+            <span class="material-symbols-outlined text-[20px]">escalator_warning</span>
+            Escalader à la Conformité
+          </button>
+          <div class="pt-sm border-t border-surface-border mt-md">
+            <button class="w-full flex items-center justify-between px-md py-sm text-on-surface-variant hover:bg-surface-container rounded-lg font-label-sm text-label-sm transition-colors">
+              <span class="flex items-center gap-xs"><span class="material-symbols-outlined text-[18px]">send</span> Envoyer Accusé</span>
+              <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Risk & Status Cards -->
+      <div class="space-y-sm">
+        <div class="bg-surface-container-highest rounded-xl p-md flex items-center justify-between border border-outline-variant">
+          <div>
+            <p class="text-[10px] font-bold text-on-surface-variant uppercase mb-1">Score de Risque ACPR</p>
+            <p class="font-headline-md text-headline-md text-risk-red">78/100</p>
+          </div>
+          <div class="relative h-12 w-12">
+            <svg class="h-full w-full" viewbox="0 0 36 36">
+              <path class="text-surface-variant" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="100, 100" stroke-width="4"></path>
+              <path class="text-risk-red" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="78, 100" stroke-linecap="round" stroke-width="4"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="bg-white p-md rounded-xl border border-surface-border">
+          <div class="flex items-center justify-between">
+            <p class="text-[10px] font-bold text-on-surface-variant uppercase">Délai de réponse moyen</p>
+            <span class="text-compliant-green text-[10px] font-bold">▲ 12%</span>
+          </div>
+          <p class="font-headline-sm text-headline-sm text-primary">2.4 Jours</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

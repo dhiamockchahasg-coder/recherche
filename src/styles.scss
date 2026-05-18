@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Material Symbols styles */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  display: inline-block;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+}
+
+/* Custom theme colors to align with our DESIGN.md tokens */
+:root {
+  --color-primary: #000000;
+  --color-secondary: #0051d5;
+  --color-brand-accent: #E91E63;
+  --color-background: #f7f9fb;
+  --color-surface: #f7f9fb;
+  
+  --color-compliant-green: #10B981;
+  --color-risk-red: #EF4444;
+  --color-warning-orange: #F59E0B;
+  
+  --color-surface-container-low: #f2f4f6;
+  --color-surface-container-high: #e6e8ea;
+  --color-surface-container-highest: #e0e3e5;
+  --color-surface-container-lowest: #ffffff;
+  
+  --color-on-surface: #191c1e;
+  --color-on-surface-variant: #48454e;
+  --color-outline: #79757f;
+  --color-outline-variant: #cac4cf;
+}
