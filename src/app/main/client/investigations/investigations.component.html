@@ -1,136 +1,129 @@
+@if (alerts$ | async; as alerts) {
 <div class="space-y-lg">
   <!-- Page Header -->
-  <div class="flex justify-between items-end mb-lg">
+  <div class="flex justify-between items-end mb-lg shrink-0">
     <div>
-      <h3 class="font-headline-lg text-headline-lg text-primary">Dossiers d'Investigation</h3>
-      <p class="font-body-md text-on-surface-variant">Suivi et traitement des alertes LCB-FT et conformité transactionnelle.</p>
+      <h3 class="font-headline-lg text-headline-lg text-primary font-bold">Dossiers d'Investigation (LCB-FT)</h3>
+      <p class="font-body-md text-on-surface-variant">Traitement, audit et justification des alertes de sanctions financières globales.</p>
     </div>
     <div class="flex items-center gap-sm">
-      <button class="px-5 py-2 border border-outline-variant rounded-full font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors">Exporter</button>
-      <button class="px-5 py-2 bg-primary text-on-primary rounded-full font-label-md text-label-md hover:opacity-90 transition-opacity shadow-sm">Nouvelle Enquête</button>
+      <button onclick="window.print()" class="px-5 py-2 border border-outline-variant rounded-full font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors">Exporter le registre</button>
+      <button routerLink="/clients" class="px-5 py-2 bg-primary text-on-primary rounded-full font-label-md text-label-md hover:opacity-90 transition-opacity shadow-sm">Nouveau Scan Client</button>
     </div>
+  </div>
+
+  <!-- Filters sub-tabs -->
+  <div class="flex items-center gap-sm bg-white border border-outline-variant p-md rounded-xl shadow-sm mb-base">
+    <button 
+      (click)="setFilter('ACTIVE')" 
+      class="flex items-center gap-xs px-4 py-2 rounded-full text-xs font-semibold transition-all"
+      [class.bg-primary]="activeFilter === 'ACTIVE'" [class.text-white]="activeFilter === 'ACTIVE'"
+      [class.bg-surface-container-low]="activeFilter !== 'ACTIVE'" [class.text-primary]="activeFilter !== 'ACTIVE'"
+    >
+      Alertes Actives (En attente)
+    </button>
+    <button 
+      (click)="setFilter('RESOLVED')" 
+      class="flex items-center gap-xs px-4 py-2 rounded-full text-xs font-semibold transition-all"
+      [class.bg-primary]="activeFilter === 'RESOLVED'" [class.text-white]="activeFilter === 'RESOLVED'"
+      [class.bg-surface-container-low]="activeFilter !== 'RESOLVED'" [class.text-primary]="activeFilter !== 'RESOLVED'"
+    >
+      Dossiers Archivés (Justifiés)
+    </button>
   </div>
   
   <!-- Investigations Table Card -->
-  <section class="bg-white rounded-2xl border border-outline-variant shadow-sm overflow-hidden">
+  <section class="bg-white rounded-2xl border border-outline-variant shadow-sm overflow-hidden min-h-[400px]">
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse">
         <thead>
           <tr class="border-b border-surface-border bg-surface-container-low/50">
-            <th class="p-lg font-label-md text-label-md text-outline uppercase tracking-wider">Référence</th>
+            <th class="p-lg font-label-md text-label-md text-outline uppercase tracking-wider">Dossier</th>
             <th class="p-lg font-label-md text-label-md text-outline uppercase tracking-wider">Client Associé</th>
-            <th class="p-lg font-label-md text-label-md text-outline uppercase tracking-wider">Motif d'alerte</th>
-            <th class="p-lg font-label-md text-label-md text-outline uppercase tracking-wider">Score de Risque</th>
+            <th class="p-lg font-label-md text-label-md text-outline uppercase tracking-wider">Motif de l'alerte AML</th>
+            <th class="p-lg font-label-md text-label-md text-outline uppercase tracking-wider">Risque Match</th>
             <th class="p-lg font-label-md text-label-md text-outline uppercase tracking-wider">Date d'ouverture</th>
             <th class="p-lg font-label-md text-label-md text-outline uppercase tracking-wider">Statut</th>
             <th class="p-lg w-16"></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-surface-border text-body-sm">
-          <!-- Row 1 -->
-          <tr class="hover:bg-surface-container-low transition-colors group">
-            <td class="p-lg">
-              <a routerLink="/investigations/INV-2024-0892" class="font-bold text-secondary hover:underline cursor-pointer">#INV-2024-0892</a>
-            </td>
-            <td class="p-lg">
-              <div class="flex items-center gap-md">
-                <div class="w-8 h-8 rounded bg-primary/5 flex items-center justify-center font-bold text-primary text-xs">LN</div>
-                <div>
-                  <p class="font-bold text-on-surface">S.A.R.L. Logistique du Nord</p>
-                  <p class="text-[11px] text-outline">SIREN: 532 984 211</p>
+          @for (alert of getFilteredAlerts(alerts); track alert.id) {
+            <tr class="hover:bg-surface-container-low transition-colors group">
+              <td class="p-lg">
+                <a [routerLink]="['/investigations', alert.id]" class="font-bold text-secondary hover:underline cursor-pointer">
+                  #{{ alert.id.substring(0, 8).toUpperCase() }}
+                </a>
+              </td>
+              <td class="p-lg">
+                <div class="flex items-center gap-md">
+                  <div class="w-8 h-8 rounded bg-primary/5 flex items-center justify-center font-bold text-primary text-xs">
+                    {{ getInitials(alert.client_name) }}
+                  </div>
+                  <div>
+                    <p class="font-bold text-on-surface hover:underline cursor-pointer" [routerLink]="['/clients', alert.client_id]">{{ alert.client_name }}</p>
+                    <p class="text-[11px] text-outline">{{ getClientSiren(alert.client_id) }}</p>
+                  </div>
                 </div>
-              </div>
-            </td>
-            <td class="p-lg text-on-surface-variant font-medium">Flux SEPA Hors-UE atypiques</td>
-            <td class="p-lg">
-              <div class="flex items-center gap-sm">
-                <span class="font-bold text-risk-red">75/100</span>
-                <span class="px-2 py-0.5 bg-red-50 text-risk-red text-[10px] font-bold rounded uppercase">Élevé</span>
-              </div>
-            </td>
-            <td class="p-lg text-outline">14 Mai 2024 - 09:42</td>
-            <td class="p-lg">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-error-container text-risk-red text-label-sm font-semibold">
-                <span class="w-1.5 h-1.5 rounded-full bg-risk-red animate-pulse"></span>
-                Alerte active
-              </span>
-            </td>
-            <td class="p-lg text-right">
-              <button class="p-2 rounded-full hover:bg-surface-container-high text-outline transition-colors" routerLink="/investigations/INV-2024-0892">
-                <span class="material-symbols-outlined" data-icon="chevron_right">chevron_right</span>
-              </button>
-            </td>
-          </tr>
-          <!-- Row 2 -->
-          <tr class="hover:bg-surface-container-low transition-colors group">
-            <td class="p-lg">
-              <a routerLink="/investigations/INV-2024-0892" class="font-bold text-secondary hover:underline cursor-pointer">#INV-2024-0893</a>
-            </td>
-            <td class="p-lg">
-              <div class="flex items-center gap-md">
-                <div class="w-8 h-8 rounded bg-primary/5 flex items-center justify-center font-bold text-primary text-xs">LS</div>
-                <div>
-                  <p class="font-bold text-on-surface">LUMINA Solutions SAS</p>
-                  <p class="text-[11px] text-outline">SIREN: 823 456 789</p>
+              </td>
+              <td class="p-lg text-on-surface-variant font-medium">
+                Similitude {{ alert.similarity_score }}% · {{ alert.sanction_name }} ({{ alert.source }})
+              </td>
+              <td class="p-lg">
+                <div class="flex items-center gap-sm">
+                  <span 
+                    class="font-bold"
+                    [class.text-risk-red]="alert.risk_level === 'HIGH'" 
+                    [class.text-warning-orange]="alert.risk_level === 'MEDIUM'" 
+                    [class.text-compliant-green]="alert.risk_level === 'LOW'"
+                  >
+                    {{ alert.similarity_score }}/100
+                  </span>
+                  <span 
+                    class="px-2 py-0.5 text-[9px] font-bold rounded uppercase border"
+                    [class.bg-red-50]="alert.risk_level === 'HIGH'" [class.text-risk-red]="alert.risk_level === 'HIGH'" [class.border-red-100]="alert.risk_level === 'HIGH'"
+                    [class.bg-orange-50]="alert.risk_level === 'MEDIUM'" [class.text-warning-orange]="alert.risk_level === 'MEDIUM'" [class.border-orange-100]="alert.risk_level === 'MEDIUM'"
+                    [class.bg-green-50]="alert.risk_level === 'LOW'" [class.text-compliant-green]="alert.risk_level === 'LOW'" [class.border-green-100]="alert.risk_level === 'LOW'"
+                  >
+                    {{ alert.risk_level === 'HIGH' ? 'Élevé' : (alert.risk_level === 'MEDIUM' ? 'Moyen' : 'Faible') }}
+                  </span>
                 </div>
-              </div>
-            </td>
-            <td class="p-lg text-on-surface-variant font-medium">Contre-partie Liste Noire</td>
-            <td class="p-lg">
-              <div class="flex items-center gap-sm">
-                <span class="font-bold text-warning-orange">45/100</span>
-                <span class="px-2 py-0.5 bg-orange-50 text-warning-orange text-[10px] font-bold rounded uppercase">Moyen</span>
-              </div>
-            </td>
-            <td class="p-lg text-outline">12 Mai 2024 - 15:30</td>
-            <td class="p-lg">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 text-warning-orange text-label-sm font-semibold">
-                <span class="w-1.5 h-1.5 rounded-full bg-warning-orange"></span>
-                En cours
-              </span>
-            </td>
-            <td class="p-lg text-right">
-              <button class="p-2 rounded-full hover:bg-surface-container-high text-outline transition-colors" routerLink="/investigations/INV-2024-0892">
-                <span class="material-symbols-outlined" data-icon="chevron_right">chevron_right</span>
-              </button>
-            </td>
-          </tr>
-          <!-- Row 3 -->
-          <tr class="hover:bg-surface-container-low transition-colors group">
-            <td class="p-lg">
-              <a routerLink="/investigations/INV-2024-0892" class="font-bold text-secondary hover:underline cursor-pointer">#INV-2024-0894</a>
-            </td>
-            <td class="p-lg">
-              <div class="flex items-center gap-md">
-                <div class="w-8 h-8 rounded bg-primary/5 flex items-center justify-center font-bold text-primary text-xs">MD</div>
-                <div>
-                  <p class="font-bold text-on-surface">Marc DUBOIS</p>
-                  <p class="text-[11px] text-outline">ID: 992-FR-88</p>
-                </div>
-              </div>
-            </td>
-            <td class="p-lg text-on-surface-variant font-medium">PEP Non déclaré</td>
-            <td class="p-lg">
-              <div class="flex items-center gap-sm">
-                <span class="font-bold text-risk-red">82/100</span>
-                <span class="px-2 py-0.5 bg-red-50 text-risk-red text-[10px] font-bold rounded uppercase">Élevé</span>
-              </div>
-            </td>
-            <td class="p-lg text-outline">10 Mai 2024 - 11:15</td>
-            <td class="p-lg">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-compliant-green/10 text-compliant-green text-label-sm font-semibold">
-                <span class="w-1.5 h-1.5 rounded-full bg-compliant-green"></span>
-                Archivé (Clean)
-              </span>
-            </td>
-            <td class="p-lg text-right">
-              <button class="p-2 rounded-full hover:bg-surface-container-high text-outline transition-colors" routerLink="/investigations/INV-2024-0892">
-                <span class="material-symbols-outlined" data-icon="chevron_right">chevron_right</span>
-              </button>
-            </td>
-          </tr>
+              </td>
+              <td class="p-lg text-outline">{{ alert.created_at | date:'dd MMM yyyy - HH:mm' }}</td>
+              <td class="p-lg">
+                @if (alert.status === 'ACTIVE') {
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-risk-red text-label-sm font-semibold border border-red-100">
+                    <span class="w-1.5 h-1.5 rounded-full bg-risk-red animate-pulse"></span>
+                    Alerte active
+                  </span>
+                } @else if (alert.status === 'RESOLVED') {
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-compliant-green/10 text-compliant-green text-label-sm font-semibold border border-green-100">
+                    <span class="w-1.5 h-1.5 rounded-full bg-compliant-green"></span>
+                    Faux positif
+                  </span>
+                } @else {
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-on-surface-variant text-label-sm font-semibold border border-surface-border">
+                    <span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                    Sanction confirmée
+                  </span>
+                }
+              </td>
+              <td class="p-lg text-right">
+                <button class="p-2 rounded-full hover:bg-surface-container-high text-outline transition-colors" [routerLink]="['/investigations', alert.id]">
+                  <span class="material-symbols-outlined">chevron_right</span>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="p-lg text-center text-on-surface-variant/50 py-16">
+                Aucun dossier d'investigation dans cette catégorie.
+              </td>
+            </tr>
+          }
         </tbody>
       </table>
     </div>
   </section>
 </div>
+}

@@ -1,186 +1,290 @@
+@if (client) {
 <div class="space-y-lg">
+  <!-- Back navigation bar -->
+  <div class="flex justify-between items-center mb-base shrink-0">
+    <button routerLink="/clients" class="flex items-center gap-xs px-4 py-2 border border-outline-variant rounded-lg text-sm font-semibold hover:bg-surface-container-high transition-colors">
+      <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+      Retour au portefeuille
+    </button>
+    <div class="flex gap-sm">
+      <button (click)="runManualScan()" class="flex items-center gap-xs px-4 py-2 bg-secondary text-on-secondary rounded-lg text-sm font-semibold hover:opacity-90 transition-all shadow-sm">
+        <span class="material-symbols-outlined text-[18px]">replay</span>
+        Relancer le scan AML
+      </button>
+      <button (click)="deleteClient()" class="flex items-center gap-xs px-4 py-2 bg-red-50 text-risk-red border border-red-100 rounded-lg text-sm font-semibold hover:bg-red-100/50 transition-all">
+        <span class="material-symbols-outlined text-[18px]">delete</span>
+        Supprimer le dossier
+      </button>
+    </div>
+  </div>
+
   <div class="grid grid-cols-12 gap-6">
     <!-- Left Sidebar: Consolidated Client Info -->
     <div class="col-span-12 lg:col-span-3 space-y-6">
       <section class="bg-white border border-surface-border rounded-xl p-5 shadow-sm">
         <div class="flex flex-col items-center text-center mb-6">
           <div class="w-16 h-16 bg-primary text-white rounded-2xl flex items-center justify-center mb-3">
-            <span class="material-symbols-outlined text-[32px]" data-icon="business">business</span>
+            <span class="material-symbols-outlined text-[32px]">{{ client.type === 'PHYSIQUE' ? 'person' : 'business' }}</span>
           </div>
-          <h2 class="text-lg font-bold text-primary">SARL LUXE & CO</h2>
-          <span class="text-[10px] font-bold text-secondary-fixed-dim bg-secondary/5 px-2 py-0.5 rounded mt-1 border border-secondary/10">PERSONNE MORALE</span>
+          <h2 class="text-lg font-bold text-primary">{{ client.type === 'PHYSIQUE' ? (client.prenom + ' ' + client.nom) : client.raison_sociale }}</h2>
+          <span class="text-[10px] font-bold text-secondary-fixed-dim bg-secondary/5 px-2 py-0.5 rounded mt-1 border border-secondary/10 uppercase">
+            PERSONNE {{ client.type === 'PHYSIQUE' ? 'PHYSIQUE' : 'MORALE' }}
+          </span>
         </div>
         <div class="space-y-4 text-sm">
           <div class="flex justify-between border-b border-surface-border pb-2">
             <span class="text-on-surface-variant">ID Client</span>
-            <span class="font-medium">FR-98234-LCO</span>
+            <span class="font-medium text-xs">{{ client.id }}</span>
           </div>
           <div class="flex justify-between border-b border-surface-border pb-2">
-            <span class="text-on-surface-variant">SIREN</span>
-            <span class="font-medium">823 456 789</span>
+            <span class="text-on-surface-variant">{{ client.type === 'PHYSIQUE' ? 'NIF' : 'SIRET' }}</span>
+            <span class="font-medium text-xs">{{ client.type === 'PHYSIQUE' ? (client.nif || '—') : (client.siret || '—') }}</span>
           </div>
           <div>
             <p class="text-[11px] text-on-surface-variant uppercase font-semibold mb-1">Contact Principal</p>
-            <p class="font-medium">Jean Dupont</p>
-            <p class="text-xs text-outline">compliance&#64;luxe-co.fr</p>
+            <p class="font-semibold text-primary">
+              {{ client.type === 'PHYSIQUE' ? (client.prenom + ' ' + client.nom) : (client.gerant ? (client.gerant.prenom + ' ' + client.gerant.nom) : '—') }}
+            </p>
+            <p class="text-xs text-outline">{{ client.email || 'Pas d\'email renseigné' }}</p>
+            <p class="text-xs text-outline">{{ client.telephone || 'Pas de téléphone' }}</p>
           </div>
           <div>
-            <p class="text-[11px] text-on-surface-variant uppercase font-semibold mb-1">Siège Social</p>
-            <p class="text-xs leading-relaxed">12 Avenue Montaigne, 75008 Paris</p>
+            <p class="text-[11px] text-on-surface-variant uppercase font-semibold mb-1">Adresse</p>
+            <p class="text-xs leading-relaxed">
+              {{ client.adresse || '' }}<br/>
+              {{ client.code_postal || '' }} {{ client.ville || '' }} ({{ client.pays || 'France' }})
+            </p>
           </div>
         </div>
-        <button class="w-full mt-6 py-2 px-4 border border-outline text-on-surface font-medium text-sm rounded-lg hover:bg-surface-container-low transition-colors flex items-center justify-center gap-2">
-          <span class="material-symbols-outlined text-[18px]" data-icon="edit">edit</span>
-          Modifier le profil
-        </button>
       </section>
       
+      <!-- Internal Notes Feed -->
       <section class="bg-white border border-surface-border rounded-xl p-5 shadow-sm">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-sm font-bold text-primary uppercase tracking-tight">Notes Internes</h3>
           <span class="material-symbols-outlined text-outline text-[20px]" data-icon="sticky_note_2">sticky_note_2</span>
         </div>
-        <div class="bg-surface-container-lowest p-3 rounded-lg border border-surface-border mb-4">
-          <p class="text-xs text-on-surface-variant italic leading-relaxed">"Structure complexe avec des holdings à l'étranger. Vigilance accrue sur les flux sortants."</p>
-          <p class="mt-2 text-[10px] font-bold text-outline">MARTIN C. • 12/10/23</p>
+        
+        <div class="space-y-3 max-h-[220px] overflow-y-auto pr-1 mb-4">
+          @for (n of notes; track n.id) {
+            <div class="bg-surface-container-lowest p-3 rounded-lg border border-surface-border">
+              <p class="text-xs text-on-surface-variant leading-relaxed">{{ n.content }}</p>
+              <p class="mt-2 text-[9px] font-bold text-outline uppercase">{{ n.author }} · {{ n.created_at | date:'dd/MM/yyyy HH:mm' }}</p>
+            </div>
+          } @empty {
+            <p class="text-xs text-on-surface-variant/50 italic py-4 text-center">Aucune note pour le moment.</p>
+          }
         </div>
-        <textarea class="w-full h-20 bg-surface-container-lowest border border-surface-border rounded-lg p-2 text-xs focus:ring-1 focus:ring-secondary mb-2 outline-none" placeholder="Ajouter une note..."></textarea>
-        <button class="w-full py-2 bg-primary text-white rounded-lg text-xs font-semibold hover:opacity-90">Enregistrer</button>
+        
+        <textarea 
+          [(ngModel)]="newNoteContent" 
+          name="newNoteContent" 
+          class="w-full h-20 bg-surface-container-lowest border border-surface-border rounded-lg p-2 text-xs focus:ring-1 focus:ring-secondary mb-2 outline-none" 
+          placeholder="Ajouter une note..."
+        ></textarea>
+        <button (click)="saveNote()" class="w-full py-2 bg-primary text-white rounded-lg text-xs font-semibold hover:opacity-90 transition-opacity">Enregistrer</button>
       </section>
     </div>
     
     <!-- Center Content: Risk and Timeline -->
     <div class="col-span-12 lg:col-span-6 space-y-6">
-      <!-- Simplified Risk Overview -->
+      <!-- Risk Overview with SVGs -->
       <div class="bg-white border border-surface-border rounded-xl p-6 shadow-sm">
         <div class="flex items-center justify-between mb-8">
           <h2 class="text-base font-bold text-primary uppercase tracking-tight">Analyse de Risque</h2>
-          <span class="bg-risk-red/5 text-risk-red px-3 py-1 rounded-full text-xs font-bold border border-risk-red/10 flex items-center gap-1">
-            <span class="material-symbols-outlined text-[14px]" data-icon="warning">warning</span> Risque Élevé
-          </span>
+          @if (client.risk_level === 'HIGH') {
+            <span class="bg-risk-red/5 text-risk-red px-3 py-1 rounded-full text-xs font-bold border border-risk-red/10 flex items-center gap-1">
+              <span class="material-symbols-outlined text-[14px]">warning</span> Risque Élevé
+            </span>
+          } @else if (client.risk_level === 'MEDIUM') {
+            <span class="bg-warning-orange/5 text-warning-orange px-3 py-1 rounded-full text-xs font-bold border border-warning-orange/10 flex items-center gap-1">
+              <span class="material-symbols-outlined text-[14px]">info</span> Risque Moyen
+            </span>
+          } @else {
+            <span class="bg-compliant-green/5 text-compliant-green px-3 py-1 rounded-full text-xs font-bold border border-compliant-green/10 flex items-center gap-1">
+              <span class="material-symbols-outlined text-[14px]">verified</span> Risque Faible
+            </span>
+          }
         </div>
         <div class="flex flex-col md:flex-row items-center gap-10">
-          <!-- Gauge -->
+          <!-- Circular Gauge -->
           <div class="relative w-40 h-40 flex-shrink-0">
             <svg class="w-full h-full transform -rotate-90" viewbox="0 0 100 100">
               <circle cx="50" cy="50" fill="transparent" r="40" stroke="#F1F5F9" stroke-width="8"></circle>
-              <circle cx="50" cy="50" fill="transparent" r="40" stroke="#EF4444" stroke-dasharray="251.32" stroke-dashoffset="62.83" stroke-linecap="round" stroke-width="8"></circle>
+              <circle 
+                cx="50" 
+                cy="50" 
+                fill="transparent" 
+                r="40" 
+                [attr.stroke]="client.risk_score >= 88 ? '#EF4444' : (client.risk_score >= 72 ? '#F59E0B' : '#10B981')" 
+                stroke-dasharray="251.32" 
+                [attr.stroke-dashoffset]="getStrokeDashOffset(client.risk_score)" 
+                stroke-linecap="round" 
+                stroke-width="8"
+                class="transition-all duration-500"
+              ></circle>
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center">
-              <span class="text-4xl font-bold text-primary">75</span>
-              <span class="text-[9px] text-outline font-bold uppercase tracking-tighter">Score</span>
+              <span class="text-4xl font-bold text-primary">{{ client.risk_score }}</span>
+              <span class="text-[9px] text-outline font-bold uppercase tracking-tighter">Score / 100</span>
             </div>
           </div>
-          <!-- Sources -->
+          <!-- Sources Status -->
           <div class="flex-1 w-full space-y-3">
             <div class="flex items-center justify-between p-3 bg-white border border-surface-border rounded-lg">
               <div class="flex items-center gap-3">
-                <span class="material-symbols-outlined text-risk-red text-[20px]" data-icon="gavel" style="font-variation-settings: 'FILL' 1;">gavel</span>
-                <span class="text-sm font-medium">Sanctions EU / UN</span>
+                <span 
+                  class="material-symbols-outlined text-[20px]" 
+                  [class.text-risk-red]="alerts.length > 0"
+                  [class.text-compliant-green]="alerts.length === 0"
+                  data-icon="gavel"
+                >gavel</span>
+                <span class="text-sm font-semibold">Matchs Sanctions Globales</span>
               </div>
-              <span class="text-xs font-bold text-risk-red">1 Match</span>
+              <span 
+                class="text-xs font-bold"
+                [class.text-risk-red]="alerts.length > 0"
+                [class.text-compliant-green]="alerts.length === 0"
+              >
+                {{ alerts.length }} Match(s)
+              </span>
             </div>
             <div class="flex items-center justify-between p-3 bg-white border border-surface-border rounded-lg">
               <div class="flex items-center gap-3">
-                <span class="material-symbols-outlined text-compliant-green text-[20px]" data-icon="verified_user">verified_user</span>
-                <span class="text-sm font-medium">Listes TRACFIN</span>
+                <span class="material-symbols-outlined text-compliant-green text-[20px]">verified_user</span>
+                <span class="text-sm font-semibold">Listes TRACFIN / GAFI</span>
               </div>
-              <span class="text-xs font-bold text-compliant-green">Clean</span>
+              <span class="text-xs font-bold text-compliant-green">Conforme</span>
             </div>
             <div class="flex items-center justify-between p-3 bg-white border border-surface-border rounded-lg">
               <div class="flex items-center gap-3">
-                <span class="material-symbols-outlined text-warning-orange text-[20px]" data-icon="person_search">person_search</span>
-                <span class="text-sm font-medium">PPE (Personne Pol. Exposée)</span>
+                <span 
+                  class="material-symbols-outlined text-[20px]" 
+                  [class.text-warning-orange]="client.risk_score >= 72"
+                  [class.text-compliant-green]="client.risk_score < 72"
+                  data-icon="person_search"
+                >person_search</span>
+                <span class="text-sm font-semibold">Statut PPE (Politique Exposé)</span>
               </div>
-              <span class="text-xs font-bold text-warning-orange">À valider</span>
+              <span 
+                class="text-xs font-bold"
+                [class.text-warning-orange]="client.risk_score >= 72"
+                [class.text-compliant-green]="client.risk_score < 72"
+              >
+                {{ client.risk_score >= 72 ? 'À évaluer' : 'Néant' }}
+              </span>
             </div>
           </div>
         </div>
       </div>
       
-      <!-- Beneficial Owners -->
+      <!-- Beneficial Owners (UBOs) -->
       <div class="bg-white border border-surface-border rounded-xl p-6 shadow-sm">
         <div class="flex items-center justify-between mb-6">
-          <h2 class="text-base font-bold text-primary uppercase tracking-tight">Bénéficiaires Effectifs</h2>
-          <button class="text-secondary font-bold text-xs flex items-center gap-1">
-            <span class="material-symbols-outlined text-[16px]" data-icon="add_circle">add_circle</span> Ajouter
-          </button>
+          <h2 class="text-base font-bold text-primary uppercase tracking-tight">Bénéficiaires Effectifs & Représentation</h2>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="p-4 border border-surface-border rounded-lg hover:border-secondary/30 transition-colors">
-            <div class="flex justify-between items-start mb-3">
-              <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface">
-                  <span class="material-symbols-outlined text-[18px]" data-icon="person">person</span>
-                </div>
-                <div>
-                  <p class="text-sm font-bold">Jean DUPONT</p>
-                  <p class="text-[10px] text-outline uppercase font-semibold">Gérant</p>
-                </div>
-              </div>
-              <span class="text-[9px] font-bold text-compliant-green border border-compliant-green/20 px-1.5 py-0.5 rounded">VÉRIFIÉ</span>
-            </div>
-            <div class="flex justify-between items-center text-xs mb-1.5">
-              <span class="text-outline">Parts détenues</span>
-              <span class="font-bold">51%</span>
-            </div>
-            <div class="h-1 w-full bg-surface-container rounded-full overflow-hidden">
-              <div class="h-full bg-secondary w-[51%]"></div>
+        
+        @if (client.type === 'PHYSIQUE') {
+          <div class="p-4 border border-surface-border rounded-lg bg-slate-50 flex items-center gap-3">
+            <span class="material-symbols-outlined text-compliant-green">check_circle</span>
+            <div class="text-xs">
+              <p class="font-bold text-primary">Titulaire physique direct</p>
+              <p class="text-outline mt-0.5">S'agissant d'une personne physique, le bénéficiaire effectif est le déclarant lui-même (détention à 100%).</p>
             </div>
           </div>
-          <div class="p-4 border border-risk-red/10 bg-risk-red/[0.02] rounded-lg">
-            <div class="flex justify-between items-start mb-3">
-              <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full bg-risk-red/10 flex items-center justify-center text-risk-red">
-                  <span class="material-symbols-outlined text-[18px]" data-icon="apartment">apartment</span>
-                </div>
-                <div>
-                  <p class="text-sm font-bold">HOLDING LUX-1</p>
-                  <p class="text-[10px] text-outline uppercase font-semibold">Structure</p>
+        } @else {
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Manager representation card -->
+            @if (client.gerant) {
+              <div class="p-4 border border-surface-border rounded-lg bg-slate-50">
+                <div class="flex justify-between items-start mb-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-secondary/10 flex items-center justify-center text-secondary">
+                      <span class="material-symbols-outlined text-[18px]">person</span>
+                    </div>
+                    <div>
+                      <p class="text-xs font-bold text-primary">{{ client.gerant.prenom }} {{ client.gerant.nom }}</p>
+                      <p class="text-[9px] text-outline uppercase font-semibold">Représentant Légal / Gérant</p>
+                    </div>
+                  </div>
+                  <span class="text-[9px] font-bold text-compliant-green border border-compliant-green/20 px-1.5 py-0.5 rounded">CONFORME</span>
                 </div>
               </div>
-              <span class="text-[9px] font-bold text-risk-red border border-risk-red/20 px-1.5 py-0.5 rounded">ALERTE</span>
-            </div>
-            <div class="flex justify-between items-center text-xs mb-1.5">
-              <span class="text-outline">Parts détenues</span>
-              <span class="font-bold">49%</span>
-            </div>
-            <div class="h-1 w-full bg-surface-container rounded-full overflow-hidden">
-              <div class="h-full bg-risk-red/40 w-[49%]"></div>
-            </div>
+            }
+
+            <!-- Loop UBOs -->
+            @for (ubo of client.beneficiaires_effectifs; track $index) {
+              <div class="p-4 border border-surface-border rounded-lg">
+                <div class="flex justify-between items-start mb-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface">
+                      <span class="material-symbols-outlined text-[18px]">apartment</span>
+                    </div>
+                    <div>
+                      <p class="text-xs font-bold text-primary">{{ ubo.prenom }} {{ ubo.nom }}</p>
+                      <p class="text-[9px] text-outline uppercase font-semibold">Bénéficiaire Effectif</p>
+                    </div>
+                  </div>
+                  <span class="text-[9px] font-bold text-compliant-green border border-compliant-green/20 px-1.5 py-0.5 rounded">DÉCLARÉ</span>
+                </div>
+                <div class="flex justify-between items-center text-xs mb-1.5">
+                  <span class="text-outline">Parts détenues</span>
+                  <span class="font-bold text-primary">{{ ubo.pourcentage }}%</span>
+                </div>
+                <div class="h-1 w-full bg-surface-container rounded-full overflow-hidden">
+                  <div class="h-full bg-secondary" [style.width.%]="ubo.pourcentage"></div>
+                </div>
+              </div>
+            } @empty {
+              <div class="col-span-2 p-4 border border-dashed border-outline-variant rounded-lg text-center text-xs text-on-surface-variant/50">
+                Aucun bénéficiaire effectif complémentaire déclaré.
+              </div>
+            }
           </div>
-        </div>
+        }
       </div>
       
-      <!-- Compact Timeline -->
+      <!-- Scan History Timeline -->
       <div class="bg-white border border-surface-border rounded-xl p-6 shadow-sm">
-        <h2 class="text-base font-bold text-primary uppercase tracking-tight mb-6">Historique des Scans</h2>
+        <h2 class="text-base font-bold text-primary uppercase tracking-tight mb-6">Historique des Scans AML</h2>
         <div class="space-y-6 relative before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[1px] before:bg-surface-border">
-          <div class="relative pl-8">
-            <div class="absolute left-0 top-1 w-[22px] h-[22px] bg-white border border-risk-red rounded-full flex items-center justify-center z-10">
-              <div class="w-2 h-2 bg-risk-red rounded-full"></div>
-            </div>
-            <div class="flex justify-between items-start">
-              <div>
-                <p class="text-sm font-bold text-primary">Scan de Maintenance</p>
-                <p class="text-xs text-on-surface-variant mt-0.5">Score de risque : 75/100</p>
-                <p class="text-[11px] text-risk-red font-medium mt-1">Nouveau lien identifié (Îles Caïmans)</p>
+          @for (s of scans; track s.id) {
+            <div class="relative pl-8 animate-fade-in">
+              <div 
+                class="absolute left-0 top-1 w-[22px] h-[22px] bg-white border rounded-full flex items-center justify-center z-10"
+                [class.border-risk-red]="s.status === 'MATCH'"
+                [class.border-warning-orange]="s.status === 'SUSPICIOUS'"
+                [class.border-compliant-green]="s.status === 'CLEAN'"
+              >
+                <div 
+                  class="w-2 h-2 rounded-full"
+                  [class.bg-risk-red]="s.status === 'MATCH'"
+                  [class.bg-warning-orange]="s.status === 'SUSPICIOUS'"
+                  [class.bg-compliant-green]="s.status === 'CLEAN'"
+                ></div>
               </div>
-              <span class="text-[10px] font-bold text-outline bg-surface-container-low px-1.5 py-0.5 rounded">AUJOURD'HUI</span>
-            </div>
-          </div>
-          <div class="relative pl-8">
-            <div class="absolute left-0 top-1 w-[22px] h-[22px] bg-white border border-surface-border rounded-full flex items-center justify-center z-10">
-              <div class="w-2 h-2 bg-warning-orange rounded-full"></div>
-            </div>
-            <div class="flex justify-between items-start">
-              <div>
-                <p class="text-sm font-medium text-primary">Scan de Routine</p>
-                <p class="text-xs text-on-surface-variant">Score de risque : 60/100</p>
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="text-sm font-semibold text-primary">
+                    Scan {{ s.triggered_by === 'initial' ? 'Initial' : (s.triggered_by === 'manual' ? 'Manuel' : 'Quotidien') }}
+                  </p>
+                  <p class="text-xs text-on-surface-variant mt-0.5">Score de similitude max : {{ s.max_similarity_score }}%</p>
+                  @if (s.matches_count > 0) {
+                    <p class="text-[11px] text-risk-red font-medium mt-1">
+                      {{ s.matches_count }} match(s) suspect(s) détecté(s) ({{ s.matches[0].sanction_name }})
+                    </p>
+                  } @else {
+                    <p class="text-[11px] text-compliant-green font-medium mt-1">Aucune correspondance trouvée (Clean)</p>
+                  }
+                </div>
+                <span class="text-[9px] font-bold text-outline bg-surface-container-low px-1.5 py-0.5 rounded uppercase whitespace-nowrap">
+                  {{ s.scan_date | date:'dd/MM/yyyy HH:mm' }}
+                </span>
               </div>
-              <span class="text-[10px] font-medium text-outline">15 MAR 2023</span>
             </div>
-          </div>
+          } @empty {
+            <p class="text-xs text-on-surface-variant/50 italic py-4 text-center pl-8">Aucun historique de scan disponible.</p>
+          }
         </div>
       </div>
     </div>
@@ -189,81 +293,93 @@
     <div class="col-span-12 lg:col-span-3 space-y-6">
       <section class="bg-white border border-surface-border rounded-xl p-5 shadow-sm">
         <div class="flex items-center justify-between mb-5">
-          <h2 class="text-sm font-bold text-primary uppercase tracking-tight">Documents KYC</h2>
-          <span class="text-[11px] font-bold text-secondary">3 / 5</span>
+          <h2 class="text-sm font-bold text-primary uppercase tracking-tight">Documents KYC réglementaires</h2>
+          <span class="text-[11px] font-bold text-secondary">3 / 4</span>
         </div>
         <div class="space-y-2">
-          <!-- Compact Doc Item -->
+          <!-- Compact Doc Items -->
           <div class="flex items-center justify-between p-2.5 bg-surface-container-lowest border border-surface-border rounded-lg group hover:border-secondary/20 transition-colors">
             <div class="flex items-center gap-3">
-              <span class="material-symbols-outlined text-compliant-green text-[18px]" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
-              <span class="text-xs font-semibold">Kbis (-3 mois)</span>
+              <span class="material-symbols-outlined text-compliant-green text-[18px]">check_circle</span>
+              <span class="text-xs font-semibold text-primary">Justificatif d'identité</span>
             </div>
-            <button class="material-symbols-outlined text-outline text-[18px] opacity-0 group-hover:opacity-100 transition-opacity" data-icon="visibility">visibility</button>
+            <button class="material-symbols-outlined text-outline text-[18px] opacity-0 group-hover:opacity-100 transition-opacity">visibility</button>
           </div>
+          
           <div class="flex items-center justify-between p-2.5 bg-surface-container-lowest border border-surface-border rounded-lg group hover:border-secondary/20 transition-colors">
             <div class="flex items-center gap-3">
-              <span class="material-symbols-outlined text-compliant-green text-[18px]" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
-              <span class="text-xs font-semibold">Statuts certifiés</span>
+              <span class="material-symbols-outlined text-compliant-green text-[18px]">check_circle</span>
+              <span class="text-xs font-semibold text-primary">Justificatif fiscal / NIF</span>
             </div>
-            <button class="material-symbols-outlined text-outline text-[18px] opacity-0 group-hover:opacity-100 transition-opacity" data-icon="visibility">visibility</button>
+            <button class="material-symbols-outlined text-outline text-[18px] opacity-0 group-hover:opacity-100 transition-opacity">visibility</button>
           </div>
-          <div class="flex items-center justify-between p-2.5 bg-surface-container-lowest border border-surface-border rounded-lg group hover:border-secondary/20 transition-colors">
-            <div class="flex items-center gap-3">
-              <span class="material-symbols-outlined text-compliant-green text-[18px]" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
-              <span class="text-xs font-semibold">ID Gérant</span>
+
+          @if (client.type === 'MORALE') {
+            <div class="flex items-center justify-between p-2.5 bg-surface-container-lowest border border-surface-border rounded-lg group hover:border-secondary/20 transition-colors">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-compliant-green text-[18px]">check_circle</span>
+                <span class="text-xs font-semibold text-primary">Extrait Kbis (-3 mois)</span>
+              </div>
+              <button class="material-symbols-outlined text-outline text-[18px] opacity-0 group-hover:opacity-100 transition-opacity">visibility</button>
             </div>
-            <button class="material-symbols-outlined text-outline text-[18px] opacity-0 group-hover:opacity-100 transition-opacity" data-icon="visibility">visibility</button>
-          </div>
-          <!-- Alert Doc -->
+          }
+
           <div class="flex items-center justify-between p-2.5 bg-risk-red/[0.02] border border-risk-red/10 rounded-lg">
             <div class="flex items-center gap-3">
-              <span class="material-symbols-outlined text-risk-red text-[18px]" data-icon="error">error</span>
-              <span class="text-xs font-semibold text-primary">Justif. Adresse</span>
+              <span class="material-symbols-outlined text-risk-red text-[18px]">error</span>
+              <span class="text-xs font-semibold text-primary">Justificatif de domicile</span>
             </div>
-            <button class="text-[9px] font-bold text-white bg-primary px-1.5 py-1 rounded-md uppercase">Relancer</button>
+            <button class="text-[9px] font-bold text-white bg-primary px-1.5 py-1 rounded-md uppercase">Demander</button>
           </div>
         </div>
+        
         <div class="mt-6 border-t border-surface-border pt-4">
-          <p class="text-[11px] font-bold text-outline uppercase mb-3">Organigramme</p>
-          <div class="relative group cursor-pointer overflow-hidden rounded-lg aspect-video border border-surface-border">
-            <img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300 opacity-60" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD3gbdhpiqY6RfCabWgt9H6vI1kshZJE4cywr8C6NqEC8DnV_6KQkv8cPg-MKS7plrs7oEK11lSxQJ6NMMC_DnNflCwvhxctwrCQOZvmgdKqw3tJEJ2OGvYsaRMMT8IKv8TYMS7pAfFy3fPpQnYf0ImXVOj7Q4gs7eiFTM4Q1hBY5UJFf1shQjIm40vG1SAbCae2cL8R5NkO4fBFJgylGQOomBYUG_fQvPHbJisXq9Gl5yrGDaafFLJoS6rz8yPW_zeD-DaUAaPmg"/>
-            <div class="absolute inset-0 bg-primary/20 group-hover:bg-transparent transition-colors flex items-center justify-center">
-              <span class="bg-white px-3 py-1.5 rounded-full text-[10px] font-bold text-primary shadow-sm border border-surface-border">VOIR LE GRAPHE</span>
-            </div>
+          <p class="text-[11px] font-bold text-outline uppercase mb-3">Conformité du dossier</p>
+          <div class="flex justify-between items-center text-xs font-semibold text-primary mb-2">
+            <span>Score d'exhaustivité</span>
+            <span>{{ client.conformity_score }}%</span>
+          </div>
+          <div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden">
+            <div 
+              class="h-full rounded-full transition-all duration-500"
+              [class.bg-compliant-green]="client.conformity_score >= 80" 
+              [class.bg-warning-orange]="client.conformity_score >= 50 && client.conformity_score < 80" 
+              [class.bg-risk-red]="client.conformity_score < 50" 
+              [style.width.%]="client.conformity_score"
+            ></div>
           </div>
         </div>
       </section>
       
       <section class="bg-white border border-surface-border rounded-xl p-5 shadow-sm">
-        <h2 class="text-sm font-bold text-primary uppercase tracking-tight mb-4">Dirigeants</h2>
+        <h2 class="text-sm font-bold text-primary uppercase tracking-tight mb-4">Gouvernance & Mandats</h2>
         <div class="space-y-3">
-          <div class="flex items-center gap-3 text-xs text-on-surface-variant">
-            <span class="material-symbols-outlined text-compliant-green text-[18px]" data-icon="task_alt">task_alt</span>
-            Casier Judiciaire OK
+          <div class="flex items-center gap-3 text-xs text-on-surface-variant font-medium">
+            <span class="material-symbols-outlined text-compliant-green text-[18px]">task_alt</span>
+            Casier Judiciaire Vierge OK
           </div>
-          <div class="flex items-center gap-3 text-xs text-on-surface-variant">
-            <span class="material-symbols-outlined text-compliant-green text-[18px]" data-icon="task_alt">task_alt</span>
-            Droits de Gérer OK
+          <div class="flex items-center gap-3 text-xs text-on-surface-variant font-medium">
+            <span class="material-symbols-outlined text-compliant-green text-[18px]">task_alt</span>
+            Vérification de solvabilité OK
           </div>
-          <div class="flex items-center gap-3 text-xs text-on-surface-variant">
-            <span class="material-symbols-outlined text-warning-orange text-[18px]" data-icon="info">info</span>
-            Mandats Externes (3)
+          <div class="flex items-center gap-3 text-xs text-on-surface-variant font-medium">
+            <span class="material-symbols-outlined text-compliant-green text-[18px]">task_alt</span>
+            Absence d'embargo territorial OK
           </div>
         </div>
-        <!-- Secondary Action -->
-        <button class="w-full mt-6 py-2.5 border-2 border-secondary/20 text-secondary rounded-lg text-xs font-bold hover:bg-secondary hover:text-white transition-all">
-          Lancer Investigation
+        <button (click)="runManualScan()" class="w-full mt-6 py-2.5 border-2 border-secondary/20 text-secondary rounded-lg text-xs font-bold hover:bg-secondary hover:text-white transition-all uppercase tracking-wide">
+          Actualiser le Scan AML
         </button>
       </section>
     </div>
   </div>
 </div>
 
-<!-- FAB: Focused Primary Action -->
+<!-- Dynamic print FAB -->
 <div class="fixed bottom-8 right-8 z-50">
-  <button class="flex items-center gap-3 bg-primary text-white pl-6 pr-8 py-4 rounded-full shadow-2xl hover:translate-y-[-2px] transition-all group">
-    <span class="material-symbols-outlined group-hover:scale-110 transition-transform" data-icon="analytics">analytics</span>
-    <span class="font-bold text-sm uppercase tracking-wider">Générer Rapport KYC</span>
+  <button (click)="generateKycReport()" class="flex items-center gap-3 bg-primary text-white pl-6 pr-8 py-4 rounded-full shadow-2xl hover:translate-y-[-2px] hover:bg-secondary transition-all group">
+    <span class="material-symbols-outlined group-hover:scale-110 transition-transform">analytics</span>
+    <span class="font-bold text-sm uppercase tracking-wider">Imprimer le Rapport KYC</span>
   </button>
 </div>
+}

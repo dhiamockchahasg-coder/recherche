@@ -1,21 +1,42 @@
+@if (kpis$ | async; as kpis) {
 <div class="space-y-lg">
   <!-- Filters & Actions Section -->
   <section class="flex flex-col md:flex-row md:items-center justify-between gap-md">
-    <!-- Simplified Search & Filter -->
+    <!-- Search & Filters -->
     <div class="flex items-center gap-sm flex-1">
       <div class="relative w-full max-w-sm">
         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]" data-icon="search">search</span>
-        <input class="w-full pl-10 pr-4 py-2 bg-white border border-outline-variant rounded-full text-body-sm focus:outline-none focus:border-secondary transition-colors" placeholder="Rechercher un client ou SIREN..." type="text"/>
+        <input 
+          [(ngModel)]="searchQuery" 
+          (input)="onSearchChange()" 
+          class="w-full pl-10 pr-4 py-2 bg-white border border-outline-variant rounded-full text-body-sm focus:outline-none focus:border-secondary transition-colors" 
+          placeholder="Rechercher un client, SIREN, NIF..." 
+          type="text"
+        />
       </div>
-      <select class="bg-white border border-outline-variant rounded-full px-4 py-2 text-label-md text-on-surface-variant focus:outline-none focus:border-secondary">
-        <option>Type: Tous</option>
-        <option>Personne Physique</option>
-        <option>Personne Morale</option>
+      <select 
+        [(ngModel)]="selectedType" 
+        (change)="onTypeChange()" 
+        class="bg-white border border-outline-variant rounded-full px-4 py-2 text-label-md text-on-surface-variant focus:outline-none focus:border-secondary"
+      >
+        <option value="ALL">Type: Tous</option>
+        <option value="PHYSIQUE">Personne Physique</option>
+        <option value="MORALE">Personne Morale</option>
+      </select>
+      <select 
+        [(ngModel)]="selectedRisk" 
+        (change)="onRiskChange()" 
+        class="bg-white border border-outline-variant rounded-full px-4 py-2 text-label-md text-on-surface-variant focus:outline-none focus:border-secondary"
+      >
+        <option value="ALL">Risque: Tous</option>
+        <option value="LOW">Risque Faible</option>
+        <option value="MEDIUM">Risque Moyen</option>
+        <option value="HIGH">Risque Élevé</option>
       </select>
     </div>
     <!-- Primary Action -->
     <div class="flex items-center gap-sm">
-      <button class="flex items-center gap-xs px-5 py-2.5 bg-secondary text-on-secondary rounded-full text-label-md font-bold hover:opacity-90 transition-opacity">
+      <button (click)="openCreateModal()" class="flex items-center gap-xs px-5 py-2.5 bg-secondary text-on-secondary rounded-full text-label-md font-bold hover:opacity-90 transition-opacity">
         <span class="material-symbols-outlined text-[20px]" data-icon="person_add">person_add</span>
         Ajout Manuel
       </button>
@@ -23,11 +44,11 @@
   </section>
   
   <!-- Table Card -->
-  <section class="bg-white rounded-2xl shadow-sm overflow-hidden border border-outline-variant">
+  <section class="bg-white rounded-2xl shadow-sm overflow-hidden border border-outline-variant min-h-[400px]">
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse">
         <thead>
-          <tr class="border-b border-surface-border">
+          <tr class="border-b border-surface-border bg-surface-container-low/50">
             <th class="p-lg font-label-md text-label-md text-outline uppercase tracking-wider">Nom / Raison Sociale</th>
             <th class="p-lg font-label-md text-label-md text-outline uppercase tracking-wider">Type</th>
             <th class="p-lg font-label-md text-label-md text-outline uppercase tracking-wider">Score de Risque</th>
@@ -36,122 +57,87 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-surface-border text-body-sm">
-          <!-- Row 1 -->
-          <tr class="hover:bg-surface-container-low transition-colors group">
-            <td class="p-lg">
-              <div class="flex items-center gap-md">
-                <div class="w-10 h-10 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant flex items-center justify-center font-bold">L</div>
-                <div>
-                  <p class="font-bold text-on-surface text-body-md hover:underline cursor-pointer" routerLink="/clients/lumina">LUMINA Solutions SAS</p>
-                  <p class="text-[12px] text-outline">SIREN: 823 456 789</p>
+          @for (c of (clients$ | async); track c.id) {
+            <tr class="hover:bg-surface-container-low transition-colors group">
+              <td class="p-lg">
+                <div class="flex items-center gap-md">
+                  <div class="w-10 h-10 rounded-full bg-secondary/10 text-secondary flex items-center justify-center font-bold">
+                    {{ getInitials(c) }}
+                  </div>
+                  <div>
+                    <p [routerLink]="['/clients', c.id]" class="font-bold text-on-surface text-body-md hover:underline cursor-pointer">
+                      {{ getDisplayName(c) }}
+                    </p>
+                    <p class="text-[12px] text-outline">
+                      {{ c.type === 'PHYSIQUE' ? ('NIF: ' + (c.nif || '—')) : ('SIREN: ' + (c.siret || '—')) }}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </td>
-            <td class="p-lg text-on-surface-variant">Société</td>
-            <td class="p-lg">
-              <div class="flex items-center gap-sm">
-                <div class="w-24 bg-surface-container-high h-2 rounded-full overflow-hidden">
-                  <div class="bg-compliant-green h-full" style="width: 12%"></div>
+              </td>
+              <td class="p-lg text-on-surface-variant font-medium">
+                {{ c.type === 'PHYSIQUE' ? 'Particulier' : 'Société' }}
+              </td>
+              <td class="p-lg">
+                <div class="flex items-center gap-sm">
+                  <div class="w-24 bg-surface-container-high h-2 rounded-full overflow-hidden">
+                    <div 
+                      class="h-full" 
+                      [class.bg-compliant-green]="c.risk_score < 72" 
+                      [class.bg-warning-orange]="c.risk_score >= 72 && c.risk_score < 88" 
+                      [class.bg-risk-red]="c.risk_score >= 88" 
+                      [style.width.%]="c.risk_score"
+                    ></div>
+                  </div>
+                  <span 
+                    class="font-bold"
+                    [class.text-compliant-green]="c.risk_score < 72" 
+                    [class.text-warning-orange]="c.risk_score >= 72 && c.risk_score < 88" 
+                    [class.text-risk-red]="c.risk_score >= 88"
+                  >
+                    {{ c.risk_score }}/100
+                  </span>
                 </div>
-                <span class="font-bold text-compliant-green">12/100</span>
-              </div>
-            </td>
-            <td class="p-lg">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-compliant-green/10 text-compliant-green text-label-sm">
-                <span class="w-1.5 h-1.5 rounded-full bg-compliant-green"></span>
-                Vérifié
-              </span>
-            </td>
-            <td class="p-lg text-right">
-              <button class="p-2 rounded-full hover:bg-surface-container-high text-outline transition-colors">
-                <span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
-              </button>
-            </td>
-          </tr>
-          <!-- Row 2 -->
-          <tr class="hover:bg-surface-container-low transition-colors group">
-            <td class="p-lg">
-              <div class="flex items-center gap-md">
-                <div class="w-10 h-10 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant flex items-center justify-center font-bold">MD</div>
-                <div>
-                  <p class="font-bold text-on-surface text-body-md hover:underline cursor-pointer" routerLink="/clients/dubois">Marc DUBOIS</p>
-                  <p class="text-[12px] text-outline">ID: 992-FR-88</p>
-                </div>
-              </div>
-            </td>
-            <td class="p-lg text-on-surface-variant">Particulier</td>
-            <td class="p-lg">
-              <div class="flex items-center gap-sm">
-                <div class="w-24 bg-surface-container-high h-2 rounded-full overflow-hidden">
-                  <div class="bg-risk-red h-full" style="width: 82%"></div>
-                </div>
-                <span class="font-bold text-risk-red">82/100</span>
-              </div>
-            </td>
-            <td class="p-lg">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-risk-red/10 text-risk-red text-label-sm">
-                <span class="w-1.5 h-1.5 rounded-full bg-risk-red"></span>
-                Alerte
-              </span>
-            </td>
-            <td class="p-lg text-right">
-              <button class="p-2 rounded-full hover:bg-surface-container-high text-outline transition-colors">
-                <span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
-              </button>
-            </td>
-          </tr>
-          <!-- Row 3 -->
-          <tr class="hover:bg-surface-container-low transition-colors group">
-            <td class="p-lg">
-              <div class="flex items-center gap-md">
-                <div class="w-10 h-10 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant flex items-center justify-center font-bold">GL</div>
-                <div>
-                  <p class="font-bold text-on-surface text-body-md hover:underline cursor-pointer" routerLink="/clients/global">Global Logistics Ltd</p>
-                  <p class="text-[12px] text-outline">SIREN: 712 901 234</p>
-                </div>
-              </div>
-            </td>
-            <td class="p-lg text-on-surface-variant">Société</td>
-            <td class="p-lg">
-              <div class="flex items-center gap-sm">
-                <div class="w-24 bg-surface-container-high h-2 rounded-full overflow-hidden">
-                  <div class="bg-warning-orange h-full" style="width: 45%"></div>
-                </div>
-                <span class="font-bold text-warning-orange">45/100</span>
-              </div>
-            </td>
-            <td class="p-lg">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-orange/10 text-warning-orange text-label-sm">
-                <span class="w-1.5 h-1.5 rounded-full bg-warning-orange"></span>
-                En attente
-              </span>
-            </td>
-            <td class="p-lg text-right">
-              <button class="p-2 rounded-full hover:bg-surface-container-high text-outline transition-colors">
-                <span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
-              </button>
-            </td>
-          </tr>
+              </td>
+              <td class="p-lg">
+                @if (c.status === 'ACTIVE') {
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-compliant-green/10 text-compliant-green text-label-sm font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-compliant-green"></span>
+                    Vérifié
+                  </span>
+                } @else if (c.status === 'PENDING_REVIEW') {
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-orange/10 text-warning-orange text-label-sm font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-warning-orange animate-pulse"></span>
+                    Revue requise
+                  </span>
+                } @else {
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-risk-red/10 text-risk-red text-label-sm font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-risk-red"></span>
+                    Bloqué
+                  </span>
+                }
+              </td>
+              <td class="p-lg text-right">
+                <button [routerLink]="['/clients', c.id]" class="p-2 rounded-full hover:bg-surface-container-high text-outline transition-all" title="Ouvrir la fiche client">
+                  <span class="material-symbols-outlined" data-icon="chevron_right">chevron_right</span>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="p-lg text-center text-on-surface-variant/50 py-16">
+                Aucun client trouvé correspondant aux critères.
+              </td>
+            </tr>
+          }
         </tbody>
       </table>
     </div>
     
-    <!-- Pagination Footer -->
-    <div class="px-lg py-md flex items-center justify-between">
-      <p class="text-label-sm text-outline">1-3 sur 142 clients</p>
-      <div class="flex gap-sm">
-        <button class="p-2 rounded-full hover:bg-surface-container-high transition-colors">
-          <span class="material-symbols-outlined text-[20px]" data-icon="chevron_left">chevron_left</span>
-        </button>
-        <div class="flex items-center gap-base">
-          <button class="w-8 h-8 rounded-full bg-secondary text-on-secondary text-label-md font-bold">1</button>
-          <button class="w-8 h-8 rounded-full hover:bg-surface-container-high text-label-md">2</button>
-          <button class="w-8 h-8 rounded-full hover:bg-surface-container-high text-label-md">3</button>
-        </div>
-        <button class="p-2 rounded-full hover:bg-surface-container-high transition-colors">
-          <span class="material-symbols-outlined text-[20px]" data-icon="chevron_right">chevron_right</span>
-        </button>
-      </div>
+    <!-- Table Summary Footer -->
+    <div class="px-lg py-md border-t border-surface-border">
+      <p class="text-label-sm text-outline font-semibold">
+        {{ (clients$ | async)?.length || 0 }} client(s) affiché(s)
+      </p>
     </div>
   </section>
   
@@ -163,16 +149,16 @@
       </div>
       <div>
         <p class="text-label-sm text-outline uppercase tracking-wider">Risque Faible</p>
-        <p class="text-headline-sm font-bold text-on-surface">88 Clients</p>
+        <p class="text-headline-sm font-bold text-on-surface">{{ kpis.low_risk }} Clients</p>
       </div>
     </div>
     <div class="p-md bg-white rounded-2xl shadow-sm flex items-center gap-md border border-outline-variant">
       <div class="w-12 h-12 rounded-full bg-warning-orange/10 flex items-center justify-center text-warning-orange">
-        <span class="material-symbols-outlined text-[28px]" data-icon="hourglass_empty">hourglass_empty</span>
+        <span class="material-symbols-outlined text-[28px]" data-icon="shield">shield</span>
       </div>
       <div>
-        <p class="text-label-sm text-outline uppercase tracking-wider">Moyenne Scan</p>
-        <p class="text-headline-sm font-bold text-on-surface">4.2 Jours</p>
+        <p class="text-label-sm text-outline uppercase tracking-wider">Moyenne Conformité</p>
+        <p class="text-headline-sm font-bold text-on-surface">{{ kpis.avg_conformity_score }}/100</p>
       </div>
     </div>
     <div class="p-md bg-white rounded-2xl shadow-sm flex items-center gap-md border border-outline-variant">
@@ -180,16 +166,248 @@
         <span class="material-symbols-outlined text-[28px]" data-icon="gpp_maybe">gpp_maybe</span>
       </div>
       <div>
-        <p class="text-label-sm text-outline uppercase tracking-wider">Alertes KYC</p>
-        <p class="text-headline-sm font-bold text-on-surface">12 Critiques</p>
+        <p class="text-label-sm text-outline uppercase tracking-wider">Alertes KYC Actives</p>
+        <p class="text-headline-sm font-bold text-on-surface">{{ kpis.active_alerts }} Critiques</p>
       </div>
     </div>
   </section>
 </div>
 
-<!-- Contextual FAB -->
+<!-- Contextual FAB to trigger Create Modal -->
 <div class="fixed bottom-lg right-lg z-50">
-  <button class="w-14 h-14 bg-secondary text-on-secondary rounded-full shadow-lg hover:shadow-xl transition-all flex items-center justify-center group">
-    <span class="material-symbols-outlined text-[24px] group-hover:scale-110 transition-transform" data-icon="add">add</span>
+  <button (click)="openCreateModal()" class="w-14 h-14 bg-secondary text-on-secondary rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all flex items-center justify-center group" title="Ajouter un client">
+    <span class="material-symbols-outlined text-[24px] group-hover:rotate-90 transition-transform" data-icon="add">add</span>
   </button>
 </div>
+
+<!-- Add Client Modal Backdrop & Dialog -->
+@if (showModal) {
+  <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex justify-center items-center overflow-y-auto p-md animate-fade-in">
+    <div class="bg-white border border-outline-variant rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden animate-scale-in">
+      <!-- Modal Header -->
+      <div class="px-lg py-md border-b border-surface-border bg-surface-container-low flex justify-between items-center shrink-0">
+        <div>
+          <p class="text-[10px] font-bold text-secondary uppercase tracking-[0.15em]">Nouveau dossier réglementaire</p>
+          <h3 class="font-headline-sm text-headline-sm text-primary font-bold mt-0.5">Création de Client</h3>
+        </div>
+        <button (click)="closeCreateModal()" class="p-2 text-on-surface-variant hover:bg-surface-container-high rounded-full transition-colors">
+          <span class="material-symbols-outlined text-[20px]" data-icon="close">close</span>
+        </button>
+      </div>
+
+      <!-- Modal Body (Scrollable) -->
+      <div class="p-lg overflow-y-auto flex-1 space-y-lg">
+        <div class="flex items-center gap-sm p-sm bg-compliant-green/5 border border-compliant-green/20 rounded-lg text-compliant-green text-xs font-semibold">
+          <span class="material-symbols-outlined text-[18px]">verified_user</span>
+          <span>Un scan réglementaire automatique contre les listes OFAC, UE, ONU et TRACFIN sera instantanément lancé à la validation.</span>
+        </div>
+
+        <!-- Entity Type Selector -->
+        <div class="flex border-b border-surface-border">
+          <button 
+            type="button"
+            (click)="setModalType('PHYSIQUE')" 
+            class="px-5 py-3 text-sm font-semibold tracking-wide border-b-2 transition-all"
+            [class.border-secondary]="modalType === 'PHYSIQUE'"
+            [class.text-secondary]="modalType === 'PHYSIQUE'"
+            [class.border-transparent]="modalType !== 'PHYSIQUE'"
+            [class.text-on-surface-variant]="modalType !== 'PHYSIQUE'"
+          >
+            Personne Physique (Particulier)
+          </button>
+          <button 
+            type="button"
+            (click)="setModalType('MORALE')" 
+            class="px-5 py-3 text-sm font-semibold tracking-wide border-b-2 transition-all"
+            [class.border-secondary]="modalType === 'MORALE'"
+            [class.text-secondary]="modalType === 'MORALE'"
+            [class.border-transparent]="modalType !== 'MORALE'"
+            [class.text-on-surface-variant]="modalType !== 'MORALE'"
+          >
+            Personne Morale (Société)
+          </button>
+        </div>
+
+        <!-- Forms -->
+        <form class="space-y-lg">
+          <!-- Personne Physique Fields -->
+          @if (modalType === 'PHYSIQUE') {
+            <div class="space-y-md">
+              <h4 class="text-xs font-bold text-on-surface-variant uppercase tracking-wider border-b pb-1">Identité</h4>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+                <div class="flex flex-col gap-xs">
+                  <label class="text-[10px] font-bold text-primary uppercase">Nom <span class="text-risk-red">*</span></label>
+                  <input type="text" [(ngModel)]="form.nom" name="nom" required class="border border-outline-variant rounded-lg p-sm focus:outline-none focus:border-secondary bg-white text-sm" placeholder="Ex: Dupont" />
+                </div>
+                <div class="flex flex-col gap-xs">
+                  <label class="text-[10px] font-bold text-primary uppercase">Prénom <span class="text-risk-red">*</span></label>
+                  <input type="text" [(ngModel)]="form.prenom" name="prenom" required class="border border-outline-variant rounded-lg p-sm focus:outline-none focus:border-secondary bg-white text-sm" placeholder="Ex: Jean" />
+                </div>
+                <div class="flex flex-col gap-xs">
+                  <label class="text-[10px] font-bold text-primary uppercase">Date de Naissance</label>
+                  <input type="date" [(ngModel)]="form.date_naissance" name="date_naissance" class="border border-outline-variant rounded-lg p-sm focus:outline-none focus:border-secondary bg-white text-sm" />
+                </div>
+                <div class="flex flex-col gap-xs">
+                  <label class="text-[10px] font-bold text-primary uppercase">Lieu de Naissance</label>
+                  <input type="text" [(ngModel)]="form.lieu_naissance" name="lieu_naissance" class="border border-outline-variant rounded-lg p-sm focus:outline-none focus:border-secondary bg-white text-sm" placeholder="Ex: Paris" />
+                </div>
+                <div class="flex flex-col gap-xs">
+                  <label class="text-[10px] font-bold text-primary uppercase">Nationalité</label>
+                  <input type="text" [(ngModel)]="form.nationalite" name="nationalite" class="border border-outline-variant rounded-lg p-sm focus:outline-none focus:border-secondary bg-white text-sm" />
+                </div>
+                <div class="flex flex-col gap-xs">
+                  <label class="text-[10px] font-bold text-primary uppercase">NIF / Identifiant fiscal</label>
+                  <input type="text" [(ngModel)]="form.nif" name="nif" class="border border-outline-variant rounded-lg p-sm focus:outline-none focus:border-secondary bg-white text-sm" placeholder="Ex: FR1234567890" />
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Personne Morale Fields -->
+          @if (modalType === 'MORALE') {
+            <div class="space-y-lg">
+              <!-- Identity -->
+              <div class="space-y-md">
+                <h4 class="text-xs font-bold text-on-surface-variant uppercase tracking-wider border-b pb-1">Identité de l'entreprise</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+                  <div class="flex flex-col gap-xs">
+                    <label class="text-[10px] font-bold text-primary uppercase">Raison Sociale <span class="text-risk-red">*</span></label>
+                    <input type="text" [(ngModel)]="form.raison_sociale" name="raison_sociale" class="border border-outline-variant rounded-lg p-sm focus:outline-none focus:border-secondary bg-white text-sm" placeholder="Ex: Lumina Solutions" />
+                  </div>
+                  <div class="flex flex-col gap-xs">
+                    <label class="text-[10px] font-bold text-primary uppercase">SIRET / SIREN</label>
+                    <input type="text" [(ngModel)]="form.siret" name="siret" class="border border-outline-variant rounded-lg p-sm focus:outline-none focus:border-secondary bg-white text-sm" placeholder="Ex: 823 456 789 00012" />
+                  </div>
+                  <div class="flex flex-col gap-xs">
+                    <label class="text-[10px] font-bold text-primary uppercase">Forme Juridique</label>
+                    <select [(ngModel)]="form.forme_juridique" name="forme_juridique" class="border border-outline-variant rounded-lg p-sm focus:outline-none focus:border-secondary bg-white text-sm">
+                      <option value="SAS">SAS</option>
+                      <option value="SARL">SARL</option>
+                      <option value="SA">SA</option>
+                      <option value="SCI">SCI</option>
+                      <option value="SASU">SASU</option>
+                      <option value="EURL">EURL</option>
+                      <option value="Autre">Autre</option>
+                    </select>
+                  </div>
+                  <div class="flex flex-col gap-xs">
+                    <label class="text-[10px] font-bold text-primary uppercase">Date de Création</label>
+                    <input type="date" [(ngModel)]="form.date_creation" name="date_creation" class="border border-outline-variant rounded-lg p-sm focus:outline-none focus:border-secondary bg-white text-sm" />
+                  </div>
+                  <div class="flex flex-col gap-xs">
+                    <label class="text-[10px] font-bold text-primary uppercase">NIF / Identifiant fiscal</label>
+                    <input type="text" [(ngModel)]="form.nif" name="nif" class="border border-outline-variant rounded-lg p-sm focus:outline-none focus:border-secondary bg-white text-sm" placeholder="Ex: FR98765432100" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Gérant -->
+              <div class="space-y-md">
+                <h4 class="text-xs font-bold text-on-surface-variant uppercase tracking-wider border-b pb-1">Direction / Représentant Légal (Gérant)</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+                  <div class="flex flex-col gap-xs">
+                    <label class="text-[10px] font-bold text-primary uppercase">Nom du Gérant</label>
+                    <input type="text" [(ngModel)]="gerant.nom" name="gerant_nom" class="border border-outline-variant rounded-lg p-sm focus:outline-none focus:border-secondary bg-white text-sm" placeholder="Ex: Martin" />
+                  </div>
+                  <div class="flex flex-col gap-xs">
+                    <label class="text-[10px] font-bold text-primary uppercase">Prénom du Gérant</label>
+                    <input type="text" [(ngModel)]="gerant.prenom" name="gerant_prenom" class="border border-outline-variant rounded-lg p-sm focus:outline-none focus:border-secondary bg-white text-sm" placeholder="Ex: Sophie" />
+                  </div>
+                  <div class="flex flex-col gap-xs">
+                    <label class="text-[10px] font-bold text-primary uppercase">Date de Naissance du Gérant</label>
+                    <input type="date" [(ngModel)]="gerant.date_naissance" name="gerant_dob" class="border border-outline-variant rounded-lg p-sm focus:outline-none focus:border-secondary bg-white text-sm" />
+                  </div>
+                  <div class="flex flex-col gap-xs">
+                    <label class="text-[10px] font-bold text-primary uppercase">Nationalité du Gérant</label>
+                    <input type="text" [(ngModel)]="gerant.nationalite" name="gerant_nationalite" class="border border-outline-variant rounded-lg p-sm focus:outline-none focus:border-secondary bg-white text-sm" placeholder="Ex: Française" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- UBOs -->
+              <div class="space-y-md">
+                <div class="flex justify-between items-center border-b pb-1">
+                  <h4 class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Bénéficiaires Effectifs (UBOs)</h4>
+                  <button type="button" (click)="addUbo()" class="flex items-center gap-xs px-3 py-1 bg-secondary/10 text-secondary hover:bg-secondary/20 rounded font-label-md text-xs transition-colors">
+                    <span class="material-symbols-outlined text-[16px]">add</span> Ajouter UBO
+                  </button>
+                </div>
+
+                @if (ubes.length === 0) {
+                  <p class="text-xs text-on-surface-variant/50 py-4 border border-dashed border-outline-variant rounded-lg text-center bg-slate-50">Aucun bénéficiaire effectif déclaré. (Optionnel pour les structures simples)</p>
+                }
+
+                @for (u of ubes; track $index) {
+                  <div class="grid grid-cols-1 md:grid-cols-5 gap-sm p-md bg-slate-50 rounded-xl border border-outline-variant relative">
+                    <div class="flex flex-col gap-xs">
+                      <label class="text-[9px] font-bold text-outline">Nom</label>
+                      <input type="text" [(ngModel)]="u.nom" name="ubo_nom_{{$index}}" class="border border-outline-variant rounded-lg p-xs bg-white text-xs" placeholder="Nom" />
+                    </div>
+                    <div class="flex flex-col gap-xs">
+                      <label class="text-[9px] font-bold text-outline">Prénom</label>
+                      <input type="text" [(ngModel)]="u.prenom" name="ubo_prenom_{{$index}}" class="border border-outline-variant rounded-lg p-xs bg-white text-xs" placeholder="Prénom" />
+                    </div>
+                    <div class="flex flex-col gap-xs">
+                      <label class="text-[9px] font-bold text-outline">Né(e) le</label>
+                      <input type="date" [(ngModel)]="u.date_naissance" name="ubo_dob_{{$index}}" class="border border-outline-variant rounded-lg p-xs bg-white text-xs" />
+                    </div>
+                    <div class="flex flex-col gap-xs">
+                      <label class="text-[9px] font-bold text-outline">% Détention</label>
+                      <input type="number" [(ngModel)]="u.pourcentage" name="ubo_pct_{{$index}}" class="border border-outline-variant rounded-lg p-xs bg-white text-xs" />
+                    </div>
+                    <div class="flex items-end justify-end">
+                      <button type="button" (click)="removeUbo($index)" class="p-2 border border-red-200 text-risk-red hover:bg-red-50 rounded-lg transition-colors flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[18px]">delete</span>
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Coordinates (Both) -->
+          <div class="space-y-md">
+            <h4 class="text-xs font-bold text-on-surface-variant uppercase tracking-wider border-b pb-1">Coordonnées de contact</h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-md">
+              <div class="flex flex-col gap-xs">
+                <label class="text-[10px] font-bold text-primary uppercase">Email</label>
+                <input type="email" [(ngModel)]="form.email" name="email" class="border border-outline-variant rounded-lg p-sm bg-white text-sm" placeholder="Ex: contact@email.fr" />
+              </div>
+              <div class="flex flex-col gap-xs">
+                <label class="text-[10px] font-bold text-primary uppercase">Téléphone</label>
+                <input type="text" [(ngModel)]="form.telephone" name="telephone" class="border border-outline-variant rounded-lg p-sm bg-white text-sm" placeholder="Ex: +33 6 12 34 56 78" />
+              </div>
+              <div class="flex flex-col gap-xs">
+                <label class="text-[10px] font-bold text-primary uppercase">Adresse postale</label>
+                <input type="text" [(ngModel)]="form.adresse" name="adresse" class="border border-outline-variant rounded-lg p-sm bg-white text-sm" placeholder="Ex: 12 Rue Saint-Honoré" />
+              </div>
+              <div class="flex flex-col gap-xs">
+                <label class="text-[10px] font-bold text-primary uppercase">Code Postal</label>
+                <input type="text" [(ngModel)]="form.code_postal" name="code_postal" class="border border-outline-variant rounded-lg p-sm bg-white text-sm" placeholder="Ex: 75001" />
+              </div>
+              <div class="flex flex-col gap-xs">
+                <label class="text-[10px] font-bold text-primary uppercase">Ville</label>
+                <input type="text" [(ngModel)]="form.ville" name="ville" class="border border-outline-variant rounded-lg p-sm bg-white text-sm" placeholder="Ex: Paris" />
+              </div>
+              <div class="flex flex-col gap-xs">
+                <label class="text-[10px] font-bold text-primary uppercase">Pays</label>
+                <input type="text" [(ngModel)]="form.pays" name="pays" class="border border-outline-variant rounded-lg p-sm bg-white text-sm" />
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-lg py-md border-t border-surface-border bg-surface-container-low flex justify-end gap-sm shrink-0">
+        <button (click)="closeCreateModal()" class="px-5 py-2.5 border border-outline-variant rounded-full text-label-md font-semibold hover:bg-surface-container-high transition-colors">Annuler</button>
+        <button (click)="submitClient()" [disabled]="submitting" class="px-5 py-2.5 bg-primary text-on-primary rounded-full text-label-md font-bold hover:opacity-90 disabled:opacity-50 transition-all flex items-center gap-xs">
+          <span class="material-symbols-outlined text-[18px]">verified</span>
+          {{ submitting ? 'Validation...' : 'Créer & Lancer le scan' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+}

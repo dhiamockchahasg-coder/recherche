@@ -1,213 +1,267 @@
-<div class="space-y-gutter">
+@if (alert) {
+<div class="space-y-gutter animate-fade-in">
+  <!-- Back navigation bar -->
+  <div class="flex justify-between items-center mb-base shrink-0">
+    <button routerLink="/investigations" class="flex items-center gap-xs px-4 py-2 border border-outline-variant rounded-lg text-sm font-semibold hover:bg-surface-container-high transition-colors">
+      <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+      Retour aux dossiers
+    </button>
+    <div class="flex gap-sm">
+      @if (alert.status === 'ACTIVE') {
+        <button (click)="openResolutionDialog()" class="flex items-center gap-xs px-4 py-2 bg-primary text-white rounded-lg text-sm font-semibold hover:opacity-90 transition-all shadow-sm">
+          <span class="material-symbols-outlined text-[18px]">verified</span>
+          Rendre la décision réglementaire
+        </button>
+      } @else {
+        <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-compliant-green/10 text-compliant-green text-sm font-semibold border border-compliant-green/20">
+          <span class="material-symbols-outlined text-[18px]">lock</span>
+          Dossier Clôturé & Archivé
+        </span>
+      }
+    </div>
+  </div>
+
   <!-- Case Summary & Risk Score -->
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
     <div class="lg:col-span-2 bg-white border border-surface-border p-md rounded-lg shadow-sm">
       <div class="flex justify-between items-start mb-md">
         <div>
-          <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-base">Client Associé</p>
-          <h3 class="font-headline-md text-headline-md text-primary">S.A.R.L. Logistique du Nord</h3>
-          <p class="font-body-sm text-body-sm text-outline flex items-center gap-xs mt-1">
-            <span class="material-symbols-outlined text-[16px]" data-icon="fingerprint">fingerprint</span>
-            SIREN: 532 984 211
+          <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-base font-bold">Dossier d'Investigation</p>
+          <h3 class="font-headline-md text-headline-md text-primary font-bold">{{ alert.client_name }}</h3>
+          <p class="font-body-sm text-body-sm text-outline flex items-center gap-xs mt-1 font-semibold">
+            <span class="material-symbols-outlined text-[16px]">fingerprint</span>
+            ID Alerte: {{ alert.id.substring(0, 16).toUpperCase() }}
           </p>
         </div>
-        <div class="bg-error-container text-on-error-container px-sm py-xs rounded flex items-center gap-xs">
-          <span class="material-symbols-outlined" data-icon="warning" style="font-variation-settings: 'FILL' 1;">warning</span>
-          <span class="font-label-md text-label-md font-bold">Alerte Déclenchée</span>
-        </div>
+        @if (alert.status === 'ACTIVE') {
+          <div class="bg-error-container text-on-error-container px-sm py-xs rounded flex items-center gap-xs font-semibold">
+            <span class="material-symbols-outlined animate-pulse" style="font-variation-settings: 'FILL' 1;">warning</span>
+            <span class="font-label-md text-label-md">Instruction active</span>
+          </div>
+        } @else {
+          <div class="bg-compliant-green/10 text-compliant-green border border-compliant-green/20 px-sm py-xs rounded flex items-center gap-xs font-semibold">
+            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+            <span class="font-label-md text-label-md">Instruction close</span>
+          </div>
+        }
       </div>
       <div class="grid grid-cols-2 gap-md pt-md border-t border-surface-border">
         <div>
-          <p class="font-label-sm text-label-sm text-on-surface-variant mb-base">Motif de l'alerte</p>
-          <p class="font-body-md text-body-md">Mouvements de fonds atypiques vers zones non-conventionnées (SEPA Hors-UE).</p>
+          <p class="font-label-sm text-label-sm text-on-surface-variant mb-base font-semibold">Motif de l'alerte AML</p>
+          <p class="font-body-md text-body-md text-primary font-semibold">Similitude homonyme suspecte de {{ alert.similarity_score }}% avec la personne sanctionnée {{ alert.sanction_name }} ({{ alert.source }}).</p>
         </div>
         <div>
-          <p class="font-label-sm text-label-sm text-on-surface-variant mb-base">Date d'ouverture</p>
-          <p class="font-body-md text-body-md">14 Mai 2024 - 09:42</p>
+          <p class="font-label-sm text-label-sm text-on-surface-variant mb-base font-semibold">Date d'ouverture</p>
+          <p class="font-body-md text-body-md text-primary font-semibold">{{ alert.created_at | date:'dd MMM yyyy - HH:mm' }}</p>
         </div>
       </div>
     </div>
+    
     <div class="bg-white border border-surface-border p-md rounded-lg shadow-sm flex flex-col items-center justify-center text-center relative overflow-hidden">
-      <div class="absolute top-0 right-0 p-4">
-        <span class="material-symbols-outlined text-outline cursor-pointer" data-icon="info">info</span>
-      </div>
-      <p class="font-label-md text-label-md text-on-surface-variant mb-sm">NIVEAU DE RISQUE ACTUEL</p>
+      <p class="font-label-md text-label-md text-on-surface-variant mb-sm font-bold">INDICE DE SIMILITUDE</p>
       <div class="relative w-32 h-32 mb-sm">
         <svg class="w-full h-full transform -rotate-90">
           <circle class="text-surface-container-high" cx="64" cy="64" fill="transparent" r="58" stroke="currentColor" stroke-width="8"></circle>
-          <circle class="text-risk-red" cx="64" cy="64" fill="transparent" r="58" stroke="currentColor" stroke-dasharray="364.4" stroke-dashoffset="91.1" stroke-width="8"></circle>
+          <circle 
+            [class.text-risk-red]="alert.risk_level === 'HIGH'" 
+            [class.text-warning-orange]="alert.risk_level === 'MEDIUM'"
+            [class.text-compliant-green]="alert.risk_level === 'LOW'"
+            cx="64" 
+            cy="64" 
+            fill="transparent" 
+            r="58" 
+            stroke="currentColor" 
+            stroke-dasharray="364.4" 
+            [attr.stroke-dashoffset]="getStrokeDashOffset(alert.similarity_score)" 
+            stroke-linecap="round"
+            stroke-width="8"
+            class="transition-all duration-500"
+          ></circle>
         </svg>
         <div class="absolute inset-0 flex items-center justify-center">
-          <span class="font-display-lg text-display-lg text-risk-red">75</span>
+          <span 
+            class="font-display-lg text-display-lg font-bold"
+            [class.text-risk-red]="alert.risk_level === 'HIGH'" 
+            [class.text-warning-orange]="alert.risk_level === 'MEDIUM'"
+            [class.text-compliant-green]="alert.risk_level === 'LOW'"
+          >{{ alert.similarity_score }}%</span>
         </div>
       </div>
-      <p class="font-label-md text-label-md font-bold text-risk-red uppercase">Risque Élevé</p>
-      <p class="font-body-sm text-body-sm text-outline mt-xs px-md">Seuil de vigilance critique dépassé selon les critères LCB-FT.</p>
+      <p 
+        class="font-label-md text-label-md font-bold uppercase"
+        [class.text-risk-red]="alert.risk_level === 'HIGH'" 
+        [class.text-warning-orange]="alert.risk_level === 'MEDIUM'"
+        [class.text-compliant-green]="alert.risk_level === 'LOW'"
+      >
+        Risque {{ alert.risk_level === 'HIGH' ? 'Élevé' : (alert.risk_level === 'MEDIUM' ? 'Moyen' : 'Faible') }}
+      </p>
+      <p class="font-body-sm text-body-sm text-outline mt-xs px-md">Score calculé par le moteur d'appariement flou LCB-FT.</p>
     </div>
   </div>
   
   <!-- Bento Layout for Checklist and Evidence -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
-    <!-- Procedure Checklist (Column 1-5) -->
+    <!-- Procedure Checklist -->
     <div class="lg:col-span-5 bg-white border border-surface-border rounded-lg shadow-sm overflow-hidden">
       <div class="p-md bg-surface-container-low border-b border-surface-border">
-        <h4 class="font-headline-sm text-headline-sm text-primary flex items-center gap-xs">
-          <span class="material-symbols-outlined text-secondary" data-icon="fact_check">fact_check</span>
+        <h4 class="font-headline-sm text-headline-sm text-primary flex items-center gap-xs font-bold">
+          <span class="material-symbols-outlined text-secondary">fact_check</span>
           Protocole de Conformité
         </h4>
       </div>
       <div class="p-md space-y-md">
-        <!-- Step 1: Done -->
-        <div class="flex gap-md group">
-          <div class="flex flex-col items-center">
-            <div class="w-8 h-8 rounded-full bg-compliant-green text-white flex items-center justify-center z-10">
-              <span class="material-symbols-outlined text-[18px]" data-icon="check">check</span>
+        @for (step of checklist; track $index) {
+          <div class="flex gap-md group cursor-pointer" (click)="toggleStep($index)">
+            <div class="flex flex-col items-center">
+              <div 
+                class="w-8 h-8 rounded-full flex items-center justify-center z-10 transition-all"
+                [class.bg-compliant-green]="step.status === 'DONE'"
+                [class.text-white]="step.status === 'DONE'"
+                [class.bg-surface-container-high]="step.status !== 'DONE'"
+                [class.text-outline-variant]="step.status !== 'DONE'"
+                [class.border-2]="step.status !== 'DONE'"
+                [class.border-outline-variant]="step.status !== 'DONE'"
+              >
+                @if (step.status === 'DONE') {
+                  <span class="material-symbols-outlined text-[18px]">check</span>
+                } @else {
+                  <span class="text-xs font-bold">{{ $index + 1 }}</span>
+                }
+              </div>
+              @if ($index < checklist.length - 1) {
+                <div class="w-0.5 h-12 mt-1" [class.bg-compliant-green]="step.status === 'DONE'" [class.bg-surface-container-high]="step.status !== 'DONE'"></div>
+              }
             </div>
-            <div class="w-0.5 h-full bg-compliant-green mt-xs"></div>
-          </div>
-          <div class="pb-lg">
-            <p class="font-label-md text-label-md font-bold text-primary">Vérification de l'Identité (KYC)</p>
-            <p class="font-body-sm text-body-sm text-on-surface-variant">Documents d'identité et Kbis validés le 15/05.</p>
-          </div>
-        </div>
-        <!-- Step 2: In Progress -->
-        <div class="flex gap-md group">
-          <div class="flex flex-col items-center">
-            <div class="w-8 h-8 rounded-full bg-secondary text-white flex items-center justify-center z-10 border-4 border-secondary-fixed">
-              <span class="material-symbols-outlined text-[18px]" data-icon="sync" style="font-variation-settings: 'wght' 700;">sync</span>
-            </div>
-            <div class="w-0.5 h-full bg-surface-container-high mt-xs"></div>
-          </div>
-          <div class="pb-lg">
-            <p class="font-label-md text-label-md font-bold text-secondary">Contre-vérification TRACFIN</p>
-            <p class="font-body-sm text-body-sm text-on-surface-variant">Analyse des flux financiers en cours via API sécurisée.</p>
-            <button class="mt-sm px-sm py-xs bg-secondary text-white rounded font-label-md text-label-md hover:bg-on-secondary-fixed-variant transition-colors">Relancer l'API</button>
-          </div>
-        </div>
-        <!-- Step 3: Todo -->
-        <div class="flex gap-md group">
-          <div class="flex flex-col items-center">
-            <div class="w-8 h-8 rounded-full bg-surface-container-high text-outline-variant flex items-center justify-center z-10 border-2 border-outline-variant">
-              <span class="material-symbols-outlined text-[18px]" data-icon="gavel">gavel</span>
-            </div>
-            <div class="w-0.5 h-full bg-surface-container-high mt-xs"></div>
-          </div>
-          <div class="pb-lg">
-            <p class="font-label-md text-label-md font-bold text-outline">Validation Interne Compliance</p>
-            <p class="font-body-sm text-body-sm text-outline opacity-60">En attente de la fin de l'étape précédente.</p>
-          </div>
-        </div>
-        <!-- Step 4: Todo -->
-        <div class="flex gap-md group">
-          <div class="flex flex-col items-center">
-            <div class="w-8 h-8 rounded-full bg-surface-container-high text-outline-variant flex items-center justify-center z-10 border-2 border-outline-variant">
-              <span class="material-symbols-outlined text-[18px]" data-icon="send">send</span>
+            <div>
+              <p class="font-label-md text-label-md font-bold text-primary transition-colors group-hover:text-secondary">{{ step.title }}</p>
+              <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">{{ step.desc }}</p>
             </div>
           </div>
-          <div>
-            <p class="font-label-md text-label-md font-bold text-outline">Déclaration Externe (DSOS)</p>
-            <p class="font-body-sm text-body-sm text-outline opacity-60">Étape finale conditionnelle.</p>
-          </div>
-        </div>
+        }
       </div>
     </div>
-    <!-- Evidence Board & Audit Trail (Column 6-12) -->
+
+    <!-- Evidence Board & Audit Trail -->
     <div class="lg:col-span-7 space-y-gutter">
       <!-- Evidence Board -->
       <div class="bg-white border border-surface-border rounded-lg shadow-sm">
         <div class="p-md border-b border-surface-border flex justify-between items-center">
-          <h4 class="font-headline-sm text-headline-sm text-primary flex items-center gap-xs">
-            <span class="material-symbols-outlined text-secondary" data-icon="folder_zip">folder_zip</span>
-            Pièces Justificatives
+          <h4 class="font-headline-sm text-headline-sm text-primary flex items-center gap-xs font-bold">
+            <span class="material-symbols-outlined text-secondary">folder_zip</span>
+            Pièces Justificatives de l'Instruction
           </h4>
-          <button class="flex items-center gap-xs text-secondary font-label-md text-label-md hover:underline">
-            <span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
-            Ajouter un document
-          </button>
         </div>
         <div class="p-md grid grid-cols-1 md:grid-cols-2 gap-sm">
           <div class="p-sm bg-surface-container rounded border border-surface-border flex items-center gap-sm group cursor-pointer hover:border-secondary transition-colors">
             <div class="w-12 h-12 bg-white flex items-center justify-center rounded">
-              <span class="material-symbols-outlined text-risk-red text-[32px]" data-icon="picture_as_pdf">picture_as_pdf</span>
+              <span class="material-symbols-outlined text-risk-red text-[32px]">picture_as_pdf</span>
             </div>
             <div class="flex-1 min-w-0">
-              <p class="font-label-md text-label-md text-primary truncate">Extrait_KBIS_2024.pdf</p>
-              <p class="font-body-sm text-body-sm text-outline">1.2 MB • Validé</p>
+              <p class="font-label-md text-label-md text-primary truncate font-semibold">Justificatif_Dossier_Client.pdf</p>
+              <p class="font-body-sm text-body-sm text-outline">Identité & Coordonnées KYC</p>
             </div>
-            <span class="material-symbols-outlined text-outline group-hover:text-secondary" data-icon="visibility">visibility</span>
+            <span class="material-symbols-outlined text-outline group-hover:text-secondary">visibility</span>
           </div>
           <div class="p-sm bg-surface-container rounded border border-surface-border flex items-center gap-sm group cursor-pointer hover:border-secondary transition-colors">
             <div class="w-12 h-12 bg-white flex items-center justify-center rounded">
-              <span class="material-symbols-outlined text-secondary text-[32px]" data-icon="analytics">analytics</span>
+              <span class="material-symbols-outlined text-secondary text-[32px]">analytics</span>
             </div>
             <div class="flex-1 min-w-0">
-              <p class="font-label-md text-label-md text-primary truncate">Scan_Flux_Hors-UE.csv</p>
-              <p class="font-body-sm text-body-sm text-outline">84 KB • Analyse auto.</p>
+              <p class="font-label-md text-label-md text-primary truncate font-semibold">Rapport_Sanction_Matchs.csv</p>
+              <p class="font-body-sm text-body-sm text-outline">Journal des listes suspectes</p>
             </div>
-            <span class="material-symbols-outlined text-outline group-hover:text-secondary" data-icon="download">download</span>
+            <span class="material-symbols-outlined text-outline group-hover:text-secondary">download</span>
           </div>
-          <div class="p-sm bg-surface-container rounded border border-surface-border flex items-center gap-sm group cursor-pointer hover:border-secondary transition-colors">
-            <div class="w-12 h-12 bg-white flex items-center justify-center rounded">
-              <span class="material-symbols-outlined text-warning-orange text-[32px]" data-icon="description">description</span>
+          @if (alert.status !== 'ACTIVE') {
+            <div class="p-sm bg-compliant-green/5 rounded border border-compliant-green/20 flex items-center gap-sm">
+              <div class="w-12 h-12 bg-white flex items-center justify-center rounded text-compliant-green">
+                <span class="material-symbols-outlined text-[32px]">verified_user</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-label-md text-label-md text-primary truncate font-bold">Mémo_Justification.docx</p>
+                <p class="font-body-sm text-body-sm text-compliant-green font-semibold">Décision Clôturée</p>
+              </div>
             </div>
-            <div class="flex-1 min-w-0">
-              <p class="font-label-md text-label-md text-primary truncate">Note_Explicative_Client.docx</p>
-              <p class="font-body-sm text-body-sm text-outline">452 KB • En révision</p>
-            </div>
-            <span class="material-symbols-outlined text-outline group-hover:text-secondary" data-icon="edit">edit</span>
-          </div>
-          <div class="p-sm border-2 border-dashed border-outline-variant rounded flex items-center justify-center gap-sm text-outline cursor-pointer hover:bg-surface-container-low transition-colors">
-            <span class="material-symbols-outlined" data-icon="cloud_upload">cloud_upload</span>
-            <span class="font-label-md text-label-md">Déposer un fichier</span>
-          </div>
+          }
         </div>
       </div>
+
       <!-- Audit Trail -->
       <div class="bg-surface-container-low border border-surface-border rounded-lg overflow-hidden shadow-sm">
         <div class="p-md bg-primary text-white flex justify-between items-center">
           <h4 class="font-label-md text-label-md font-bold flex items-center gap-xs">
-            <span class="material-symbols-outlined" data-icon="history">history</span>
-            JOURNAL D'AUDIT (INALTÉRABLE)
+            <span class="material-symbols-outlined">history</span>
+            JOURNAL D'AUDIT COMPLET (INALTÉRABLE)
           </h4>
-          <span class="font-label-sm text-label-sm opacity-70">Hash: 8a2f...1e9d</span>
+          <span class="font-label-sm text-label-sm opacity-70 font-mono">HASH: 8A2F...1E9D</span>
         </div>
         <div class="max-h-[300px] overflow-y-auto p-md space-y-sm">
-          <div class="flex gap-sm py-sm border-b border-outline-variant border-opacity-30">
-            <span class="font-label-sm text-label-sm text-outline w-32 shrink-0">15/05/24 14:12</span>
-            <div class="flex-1">
-              <p class="font-label-md text-label-md text-primary"><span class="font-bold text-secondary">J. Morel</span> a validé l'étape KYC</p>
-              <p class="font-body-sm text-body-sm text-on-surface-variant italic">"Documents conformes à la demande."</p>
+          @for (trail of auditTrail; track $index) {
+            <div class="flex gap-sm py-sm border-b border-outline-variant border-opacity-30">
+              <span class="font-label-sm text-label-sm text-outline w-28 shrink-0 font-mono font-semibold">{{ trail.date | date:'dd/MM/yyyy HH:mm' }}</span>
+              <div class="flex-1">
+                <p class="font-label-md text-label-md text-primary font-bold">
+                  <span class="text-secondary font-semibold">{{ trail.author }}</span> : {{ trail.action }}
+                </p>
+                <p class="font-body-sm text-body-sm text-on-surface-variant italic mt-0.5">"{{ trail.note }}"</p>
+              </div>
             </div>
-          </div>
-          <div class="flex gap-sm py-sm border-b border-outline-variant border-opacity-30">
-            <span class="font-label-sm text-label-sm text-outline w-32 shrink-0">14/05/24 16:45</span>
-            <div class="flex-1">
-              <p class="font-label-md text-label-md text-primary"><span class="font-bold text-secondary">Système</span> a généré le scan financier auto-77</p>
-              <p class="font-body-sm text-body-sm text-on-surface-variant">Risque identifié: Détection de 3 virements &gt; 150k€.</p>
-            </div>
-          </div>
-          <div class="flex gap-sm py-sm border-b border-outline-variant border-opacity-30">
-            <span class="font-label-sm text-label-sm text-outline w-32 shrink-0">14/05/24 09:42</span>
-            <div class="flex-1">
-              <p class="font-label-md text-label-md text-primary"><span class="font-bold text-secondary">S. Dupont</span> a ouvert l'investigation</p>
-              <p class="font-body-sm text-body-sm text-on-surface-variant">Origine: Alerte de conformité transactionnelle.</p>
-            </div>
-          </div>
-        </div>
-        <div class="p-sm bg-surface-container border-t border-surface-border text-center">
-          <button class="font-label-sm text-label-sm text-secondary font-bold hover:underline">Exporter le rapport d'audit complet (PDF)</button>
+          }
         </div>
       </div>
     </div>
   </div>
-  
-  <div class="flex justify-end gap-md pb-xl">
-    <button class="px-lg py-sm border border-outline text-on-surface rounded font-label-md text-label-md hover:bg-surface-container-high transition-colors">
-      Suspendre l'instruction
-    </button>
-    <button class="px-lg py-sm bg-primary text-white rounded font-label-md text-label-md hover:opacity-90 transition-all flex items-center gap-xs">
-      <span class="material-symbols-outlined" data-icon="lock_open">lock_open</span>
-      Rendre la Décision Finale
-    </button>
-  </div>
 </div>
+
+<!-- Resolution Modal Backdrop & Dialog -->
+@if (showResolutionModal) {
+  <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex justify-center items-center p-md animate-fade-in">
+    <div class="bg-white border border-outline-variant rounded-2xl shadow-2xl w-full max-w-md flex flex-col overflow-hidden animate-scale-in">
+      <!-- Modal Header -->
+      <div class="px-lg py-md border-b border-surface-border bg-surface-container-low flex justify-between items-center shrink-0">
+        <div>
+          <p class="text-[10px] font-bold text-secondary uppercase tracking-[0.15em]">Règlementation LCB-FT</p>
+          <h3 class="font-headline-sm text-headline-sm text-primary font-bold mt-0.5">Décision Règlementaire Final</h3>
+        </div>
+        <button (click)="closeResolutionDialog()" class="p-2 text-on-surface-variant hover:bg-surface-container-high rounded-full transition-colors">
+          <span class="material-symbols-outlined text-[20px]" data-icon="close">close</span>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <form (submit)="submitResolution(); $event.preventDefault();" class="p-lg space-y-md">
+        <div class="space-y-sm">
+          <label class="text-[10px] font-bold text-primary uppercase">Nature de la Décision</label>
+          <div class="flex flex-col gap-xs">
+            <label class="flex items-center gap-xs p-sm border border-outline-variant/60 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors">
+              <input type="radio" [(ngModel)]="resolutionType" name="resolutionType" value="FALSE_POSITIVE" class="accent-secondary" />
+              <div class="text-xs">
+                <p class="font-bold text-primary">Faux Positif (Homonyme)</p>
+                <p class="text-outline">L'identité ne correspond pas après analyse approfondie.</p>
+              </div>
+            </label>
+            <label class="flex items-center gap-xs p-sm border border-outline-variant/60 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors">
+              <input type="radio" [(ngModel)]="resolutionType" name="resolutionType" value="CONFIRMED" class="accent-secondary" />
+              <div class="text-xs">
+                <p class="font-bold text-risk-red">Risque Confirmé (Bloquer le dossier)</p>
+                <p class="text-outline">Correspondance réelle confirmée. Entraîne le blocage du client.</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label class="text-[10px] font-bold text-primary uppercase">Mémo de Justification (Obligatoire) <span class="text-risk-red">*</span></label>
+          <textarea [(ngModel)]="justificationText" name="justificationText" required class="border border-outline-variant rounded-lg p-sm focus:outline-none focus:border-secondary bg-white text-sm h-28" placeholder="Spécifiez la justification juridique pour l'audit ACPR..."></textarea>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="flex justify-end gap-sm pt-md border-t border-surface-border">
+          <button type="button" (click)="closeResolutionDialog()" class="px-4 py-2 border border-outline-variant rounded-full text-xs font-semibold hover:bg-surface-container-high transition-colors">Annuler</button>
+          <button type="submit" class="px-5 py-2 bg-primary text-white rounded-full text-xs font-bold hover:opacity-90 transition-opacity">Enregistrer la décision</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+}

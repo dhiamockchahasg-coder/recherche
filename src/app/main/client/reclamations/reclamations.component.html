@@ -1,185 +1,310 @@
-<div class="space-y-lg">
+<div class="space-y-lg animate-fade-in">
   <!-- Page Header -->
   <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-lg gap-md">
     <div>
-      <h2 class="font-headline-lg text-headline-lg text-primary">Gestion des Réclamations</h2>
-      <p class="font-body-md text-body-md text-on-surface-variant">Vue d'ensemble de la conformité et du suivi client.</p>
+      <h2 class="font-headline-lg text-headline-lg text-primary font-bold">Gestion des Réclamations (ACPR)</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant">Suivi réglementaire des plaintes clients et timelines de résolution.</p>
     </div>
     <div class="flex gap-sm">
-      <button class="flex items-center gap-xs px-sm py-2 bg-secondary text-on-secondary rounded-lg font-label-md text-label-md hover:opacity-90 transition-all">
+      <button (click)="openCreateModal()" class="flex items-center gap-xs px-4 py-2 bg-secondary text-on-secondary rounded-lg font-label-md text-label-md hover:opacity-90 transition-all shadow-sm">
         <span class="material-symbols-outlined text-[20px]">add</span>
         Nouvelle Réclamation
       </button>
     </div>
   </div>
   
-  <!-- Simplified Progression View -->
-  <div class="bg-white border border-surface-border rounded-xl p-md mb-xl">
+  <!-- Interactive Tab Headers -->
+  <div class="bg-white border border-surface-border rounded-xl p-md mb-md shadow-sm">
     <div class="flex items-center justify-between gap-md overflow-x-auto pb-xs">
       <div class="flex items-center gap-sm min-w-max">
-        <div class="flex items-center gap-xs">
-          <span class="w-8 h-8 rounded-full bg-compliant-green/10 text-compliant-green flex items-center justify-center font-bold text-xs">01</span>
-          <span class="font-label-md text-label-md text-primary">Reçues (3)</span>
-        </div>
-        <div class="h-[2px] w-12 bg-outline-variant"></div>
-        <div class="flex items-center gap-xs">
-          <span class="w-8 h-8 rounded-full bg-secondary text-white flex items-center justify-center font-bold text-xs">02</span>
-          <span class="font-label-md text-label-md text-primary font-bold">En Analyse (1)</span>
-        </div>
-        <div class="h-[2px] w-12 bg-outline-variant"></div>
-        <div class="flex items-center gap-xs">
-          <span class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-bold text-xs">03</span>
-          <span class="font-label-md text-label-md text-on-surface-variant">Attente Client (2)</span>
-        </div>
-        <div class="h-[2px] w-12 bg-outline-variant"></div>
-        <div class="flex items-center gap-xs">
-          <span class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-bold text-xs">04</span>
-          <span class="font-label-md text-label-md text-on-surface-variant">Résolues (14)</span>
-        </div>
-      </div>
-      <div class="flex gap-sm border-l border-outline-variant pl-md">
-        <button class="p-2 text-on-surface-variant hover:bg-surface-container rounded-lg transition-colors">
-          <span class="material-symbols-outlined">search</span>
+        <button 
+          (click)="setTab('ALL')" 
+          class="flex items-center gap-xs px-3 py-1.5 rounded-full text-xs font-semibold transition-all"
+          [class.bg-primary]="activeTab === 'ALL'" [class.text-white]="activeTab === 'ALL'"
+          [class.bg-surface-container-low]="activeTab !== 'ALL'" [class.text-primary]="activeTab !== 'ALL'"
+        >
+          Tous ({{ reclamations.length }})
         </button>
-        <button class="p-2 text-on-surface-variant hover:bg-surface-container rounded-lg transition-colors">
-          <span class="material-symbols-outlined">filter_list</span>
+
+        <button 
+          (click)="setTab('RECEIVED')" 
+          class="flex items-center gap-xs px-3 py-1.5 rounded-full text-xs font-semibold transition-all"
+          [class.bg-primary]="activeTab === 'RECEIVED'" [class.text-white]="activeTab === 'RECEIVED'"
+          [class.bg-surface-container-low]="activeTab !== 'RECEIVED'" [class.text-primary]="activeTab !== 'RECEIVED'"
+        >
+          Reçues ({{ getCount('RECEIVED') }})
+        </button>
+
+        <button 
+          (click)="setTab('ANALYSIS')" 
+          class="flex items-center gap-xs px-3 py-1.5 rounded-full text-xs font-semibold transition-all"
+          [class.bg-primary]="activeTab === 'ANALYSIS'" [class.text-white]="activeTab === 'ANALYSIS'"
+          [class.bg-surface-container-low]="activeTab !== 'ANALYSIS'" [class.text-primary]="activeTab !== 'ANALYSIS'"
+        >
+          En Analyse ({{ getCount('ANALYSIS') }})
+        </button>
+
+        <button 
+          (click)="setTab('WAITING')" 
+          class="flex items-center gap-xs px-3 py-1.5 rounded-full text-xs font-semibold transition-all"
+          [class.bg-primary]="activeTab === 'WAITING'" [class.text-white]="activeTab === 'WAITING'"
+          [class.bg-surface-container-low]="activeTab !== 'WAITING'" [class.text-primary]="activeTab !== 'WAITING'"
+        >
+          Attente Client ({{ getCount('WAITING') }})
+        </button>
+
+        <button 
+          (click)="setTab('RESOLVED')" 
+          class="flex items-center gap-xs px-3 py-1.5 rounded-full text-xs font-semibold transition-all"
+          [class.bg-primary]="activeTab === 'RESOLVED'" [class.text-white]="activeTab === 'RESOLVED'"
+          [class.bg-surface-container-low]="activeTab !== 'RESOLVED'" [class.text-primary]="activeTab !== 'RESOLVED'"
+        >
+          Résolues / Clôturées ({{ getCount('RESOLVED') }})
         </button>
       </div>
     </div>
   </div>
   
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
-    <!-- Left: Case Details & Simplified Timeline (8 columns) -->
-    <div class="lg:col-span-8 space-y-gutter">
-      <div class="bg-white border border-surface-border rounded-xl p-lg shadow-sm">
-        <div class="flex justify-between items-start mb-lg">
-          <div>
-            <div class="flex items-center gap-sm mb-xs">
-              <h3 class="font-headline-md text-headline-md text-primary">Dossier CL-2023-085</h3>
-              <span class="px-2 py-0.5 bg-warning-orange/10 text-warning-orange font-label-sm text-[10px] font-bold rounded uppercase border border-warning-orange/20">Analyse</span>
-            </div>
-            <p class="font-body-md text-body-md text-primary font-medium">SARL Trans-Logistique</p>
-            <p class="font-body-sm text-body-sm text-on-surface-variant">Objet : Contestation d'indemnisation - Vol de cargaison</p>
+    <!-- Left: Master List (4 columns) -->
+    <div class="lg:col-span-4 space-y-sm max-h-[600px] overflow-y-auto pr-1">
+      @for (r of getFilteredReclamations(); track r.id) {
+        <div 
+          (click)="selectReclamation(r)"
+          class="p-md bg-white border rounded-xl shadow-sm cursor-pointer transition-all hover:border-secondary/40 relative"
+          [class.border-secondary]="selectedReclamation?.id === r.id"
+          [class.border-surface-border]="selectedReclamation?.id !== r.id"
+          [class.ring-1]="selectedReclamation?.id === r.id"
+          [class.ring-secondary]="selectedReclamation?.id === r.id"
+        >
+          <div class="flex justify-between items-start mb-xs">
+            <span class="text-[10px] font-bold text-outline">{{ r.id }}</span>
+            <span 
+              class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border"
+              [class.bg-red-50]="r.priority === 'URGENT' || r.priority === 'HIGH'" 
+              [class.text-risk-red]="r.priority === 'URGENT' || r.priority === 'HIGH'"
+              [class.border-red-100]="r.priority === 'URGENT' || r.priority === 'HIGH'"
+              [class.bg-slate-100]="r.priority !== 'URGENT' && r.priority !== 'HIGH'"
+              [class.text-on-surface-variant]="r.priority !== 'URGENT' && r.priority !== 'HIGH'"
+              [class.border-surface-border]="r.priority !== 'URGENT' && r.priority !== 'HIGH'"
+            >
+              {{ r.priority }}
+            </span>
           </div>
-          <div class="flex items-center gap-xs bg-risk-red/5 px-3 py-1.5 rounded-lg border border-risk-red/20">
-            <span class="material-symbols-outlined text-[18px] text-risk-red">priority_high</span>
-            <span class="text-xs font-bold text-risk-red uppercase">Urgent</span>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-md py-md border-t border-b border-surface-border mb-lg">
-          <div>
-            <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Expert Assigné</p>
-            <p class="font-label-md text-label-md text-primary">Alice Morel</p>
-          </div>
-          <div>
-            <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Limite ACPR</p>
-            <p class="font-label-md text-label-md text-risk-red font-bold">14 Déc. 2023</p>
-          </div>
-        </div>
-        
-        <!-- Simplified Timeline -->
-        <div>
-          <h4 class="font-label-sm text-label-sm font-bold text-on-surface-variant uppercase mb-md tracking-wider">État d'avancement</h4>
-          <div class="space-y-sm">
-            <div class="flex items-start gap-md p-sm bg-surface-container-low rounded-lg border border-outline-variant/30">
-              <div class="mt-1 w-6 h-6 rounded-full bg-compliant-green flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-white text-[14px]" style="font-variation-settings: 'FILL' 1;">check</span>
-              </div>
-              <div>
-                <p class="font-label-md text-label-md text-primary font-bold">Dernière étape complétée</p>
-                <p class="font-body-sm text-body-sm text-on-surface-variant">Passage en Analyse — Assigné à l'expert Alice Morel (15 Oct 2023, 14:30)</p>
-              </div>
-            </div>
-            <div class="flex items-start gap-md p-sm bg-white rounded-lg border-2 border-dashed border-outline-variant">
-              <div class="mt-1 w-6 h-6 rounded-full bg-secondary flex items-center justify-center shrink-0">
-                <div class="w-2 h-2 bg-white rounded-full animate-pulse"></div>
-              </div>
-              <div>
-                <p class="font-label-md text-label-md text-secondary font-bold">Prochaine étape attendue</p>
-                <p class="font-body-sm text-body-sm text-on-surface-variant">Proposition de résolution ou demande de complément d'information.</p>
-              </div>
-            </div>
-          </div>
-          <button class="mt-sm text-secondary font-label-sm text-label-sm hover:underline">Voir l'historique complet des actions</button>
-        </div>
-      </div>
-      
-      <!-- Recent Activity/Documents -->
-      <div class="bg-white border border-surface-border rounded-xl p-lg">
-        <div class="flex justify-between items-center mb-md">
-          <h4 class="font-label-md text-label-md text-primary">Dernières Pièces Jointes</h4>
-          <button class="text-secondary font-label-sm text-label-sm">+ Ajouter</button>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-sm">
-          <div class="flex items-center justify-between p-sm border border-surface-border rounded-lg hover:bg-surface-container transition-colors group cursor-pointer">
-            <div class="flex items-center gap-xs">
-              <span class="material-symbols-outlined text-risk-red">picture_as_pdf</span>
-              <div>
-                <p class="font-label-sm text-label-sm text-primary">Courrier_Reclam.pdf</p>
-                <p class="text-[10px] text-on-surface-variant">14/10/23</p>
-              </div>
-            </div>
-            <span class="material-symbols-outlined text-outline-variant group-hover:text-primary">download</span>
-          </div>
-          <div class="flex items-center justify-between p-sm border border-surface-border rounded-lg hover:bg-surface-container transition-colors group cursor-pointer">
-            <div class="flex items-center gap-xs">
-              <span class="material-symbols-outlined text-secondary">image</span>
-              <div>
-                <p class="font-label-sm text-label-sm text-primary">Photo_Dommage_01.jpg</p>
-                <p class="text-[10px] text-on-surface-variant">14/10/23</p>
-              </div>
-            </div>
-            <span class="material-symbols-outlined text-outline-variant group-hover:text-primary">download</span>
+          <h4 class="font-bold text-primary text-sm leading-snug line-clamp-1">{{ r.subject }}</h4>
+          <p class="text-xs text-on-surface-variant/80 mt-1 font-semibold">{{ r.client_name }}</p>
+          <div class="flex items-center justify-between mt-md border-t pt-sm border-slate-100 text-[10px] text-outline font-semibold">
+            <span>Créé le {{ r.created_at | date:'dd/MM/yyyy' }}</span>
+            <span class="text-secondary font-bold uppercase">{{ getTimelineStatusLabel(r.status) }}</span>
           </div>
         </div>
-      </div>
+      } @empty {
+        <p class="text-xs text-on-surface-variant/50 italic py-12 text-center bg-white border border-surface-border rounded-xl">Aucune réclamation dans cette catégorie.</p>
+      }
     </div>
-    
-    <!-- Right: Action Panel (4 columns) -->
-    <div class="lg:col-span-4 space-y-gutter">
-      <!-- Management Actions -->
-      <div class="bg-white border border-surface-border rounded-xl p-lg shadow-sm">
-        <h4 class="font-label-sm text-label-sm font-bold text-on-surface-variant uppercase mb-md tracking-wider">Actions de décision</h4>
-        <div class="space-y-sm">
-          <button class="w-full flex items-center justify-center gap-sm px-md py-3 bg-secondary text-on-secondary rounded-lg font-label-md text-label-md hover:opacity-90 transition-all shadow-sm">
-            <span class="material-symbols-outlined text-[20px]">close</span>
-            Clôturer le dossier
-          </button>
-          <button class="w-full flex items-center justify-center gap-sm px-md py-3 bg-white border border-warning-orange text-warning-orange rounded-lg font-label-md text-label-md hover:bg-warning-orange/5 transition-all">
-            <span class="material-symbols-outlined text-[20px]">escalator_warning</span>
-            Escalader à la Conformité
-          </button>
-          <div class="pt-sm border-t border-surface-border mt-md">
-            <button class="w-full flex items-center justify-between px-md py-sm text-on-surface-variant hover:bg-surface-container rounded-lg font-label-sm text-label-sm transition-colors">
-              <span class="flex items-center gap-xs"><span class="material-symbols-outlined text-[18px]">send</span> Envoyer Accusé</span>
-              <span class="material-symbols-outlined text-[18px]">chevron_right</span>
-            </button>
+
+    <!-- Right: Case Details (8 columns) -->
+    <div class="lg:col-span-8">
+      @if (selectedReclamation) {
+        <div class="space-y-gutter">
+          <!-- Main Details -->
+          <div class="bg-white border border-surface-border rounded-xl p-lg shadow-sm">
+            <div class="flex justify-between items-start mb-lg">
+              <div>
+                <div class="flex items-center gap-sm mb-xs">
+                  <h3 class="font-headline-md text-headline-md text-primary font-bold">Dossier {{ selectedReclamation.id }}</h3>
+                  <span class="px-2.5 py-0.5 bg-secondary/10 text-secondary font-label-sm text-[10px] font-bold rounded uppercase border border-secondary/20 tracking-wider">
+                    {{ getTimelineStatusLabel(selectedReclamation.status) }}
+                  </span>
+                </div>
+                <p class="font-body-md text-body-md text-primary font-bold">{{ selectedReclamation.client_name }}</p>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mt-1"><span class="font-semibold text-primary">Objet :</span> {{ selectedReclamation.subject }}</p>
+              </div>
+              <div 
+                class="flex items-center gap-xs px-3 py-1.5 rounded-lg border"
+                [class.bg-red-50]="selectedReclamation.priority === 'URGENT' || selectedReclamation.priority === 'HIGH'" 
+                [class.text-risk-red]="selectedReclamation.priority === 'URGENT' || selectedReclamation.priority === 'HIGH'"
+                [class.border-red-200]="selectedReclamation.priority === 'URGENT' || selectedReclamation.priority === 'HIGH'"
+                [class.bg-slate-50]="selectedReclamation.priority !== 'URGENT' && selectedReclamation.priority !== 'HIGH'"
+                [class.text-on-surface-variant]="selectedReclamation.priority !== 'URGENT' && selectedReclamation.priority !== 'HIGH'"
+                [class.border-surface-border]="selectedReclamation.priority !== 'URGENT' && selectedReclamation.priority !== 'HIGH'"
+              >
+                <span class="material-symbols-outlined text-[18px]">priority_high</span>
+                <span class="text-xs font-bold uppercase">{{ selectedReclamation.priority }}</span>
+              </div>
+            </div>
+
+            <!-- Description -->
+            <div class="p-md bg-slate-50 border border-outline-variant/50 rounded-xl mb-lg text-xs leading-relaxed text-on-surface-variant">
+              <p class="font-bold text-primary mb-1">Description de l'incident :</p>
+              {{ selectedReclamation.description }}
+            </div>
+
+            <!-- Metadata info row -->
+            <div class="grid grid-cols-2 gap-md py-md border-t border-b border-surface-border mb-lg">
+              <div>
+                <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Expert en Charge</p>
+                <p class="font-semibold text-sm text-primary">{{ selectedReclamation.assigned_to }}</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Délai Règlementaire ACPR</p>
+                <p class="font-semibold text-sm text-risk-red font-bold">Max 60 Jours (Conforme)</p>
+              </div>
+            </div>
+            
+            <!-- Dynamic ACPR Timeline -->
+            <div>
+              <h4 class="font-label-sm text-label-sm font-bold text-on-surface-variant uppercase mb-md tracking-wider">État d'avancement du dossier</h4>
+              <div class="space-y-sm">
+                @for (evt of selectedReclamation.timeline; track evt.at) {
+                  <div class="flex items-start gap-md p-sm bg-surface-container-low rounded-lg border border-outline-variant/30 animate-fade-in">
+                    <div class="mt-1 w-6 h-6 rounded-full bg-compliant-green flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-white text-[14px]">{{ getTimelineIcon(evt.status) }}</span>
+                    </div>
+                    <div class="flex-1">
+                      <div class="flex justify-between items-baseline">
+                        <p class="font-label-md text-label-md text-primary font-bold">{{ getTimelineStatusLabel(evt.status) }}</p>
+                        <span class="text-[9px] font-bold text-outline uppercase">{{ evt.at | date:'dd/MM/yyyy HH:mm' }}</span>
+                      </div>
+                      <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">{{ evt.note }}</p>
+                      <p class="text-[9px] text-outline font-semibold uppercase mt-1">Par : {{ evt.author }}</p>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- ACPR Action Pane -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+            <!-- Action Panel -->
+            <div class="bg-white border border-surface-border rounded-xl p-lg shadow-sm">
+              <h4 class="font-label-sm text-label-sm font-bold text-on-surface-variant uppercase mb-md tracking-wider">Décisions et Avancement ACPR</h4>
+              <div class="space-y-sm">
+                @if (selectedReclamation.status !== 'CLOSED') {
+                  <button (click)="updateStatus('ACKNOWLEDGED', 'Accusé de réception formel transmis au client.')" class="w-full flex items-center justify-center gap-sm px-md py-2.5 bg-surface-container-high border border-outline-variant rounded-lg font-semibold text-xs text-primary hover:bg-secondary hover:text-white hover:border-secondary transition-all">
+                    <span class="material-symbols-outlined text-[18px]">send</span> Transmettre l'Accusé
+                  </button>
+                  <button (click)="updateStatus('ANALYSIS', 'Dossier assigné en cours d\'analyse technique par l\'expert.')" class="w-full flex items-center justify-center gap-sm px-md py-2.5 bg-surface-container-high border border-outline-variant rounded-lg font-semibold text-xs text-primary hover:bg-secondary hover:text-white hover:border-secondary transition-all">
+                    <span class="material-symbols-outlined text-[18px]">analytics</span> Lancer l'Analyse
+                  </button>
+                  <button (click)="updateStatus('WAITING', 'Dossier bloqué en attente de documents justificatifs complémentaires demandés au client.')" class="w-full flex items-center justify-center gap-sm px-md py-2.5 bg-surface-container-high border border-outline-variant rounded-lg font-semibold text-xs text-primary hover:bg-secondary hover:text-white hover:border-secondary transition-all">
+                    <span class="material-symbols-outlined text-[18px]">hourglass_empty</span> Attente de pièces client
+                  </button>
+                  <button (click)="updateStatus('ESCALATED', 'Dossier escaladé à la cellule de Conformité LCB-FT pour suspicion de blanchiment.')" class="w-full flex items-center justify-center gap-sm px-md py-2.5 bg-white border border-warning-orange text-warning-orange rounded-lg font-semibold text-xs hover:bg-warning-orange/5 transition-all">
+                    <span class="material-symbols-outlined text-[18px]">security</span> Escalader Conformité
+                  </button>
+                  <button (click)="updateStatus('CLOSED', 'Réclamation résolue. Accord transactionnel trouvé et validé avec le client.')" class="w-full flex items-center justify-center gap-sm px-md py-2.5 bg-primary text-white rounded-lg font-bold text-xs hover:opacity-90 transition-all shadow-sm">
+                    <span class="material-symbols-outlined text-[18px]">check</span> Clôturer & Résoudre
+                  </button>
+                } @else {
+                  <p class="text-xs text-compliant-green font-bold text-center py-6 border border-dashed border-compliant-green rounded-lg bg-green-50/50">Dossier de réclamation archivé et résolu avec succès.</p>
+                }
+              </div>
+            </div>
+
+            <!-- Risk stats panel -->
+            <div class="space-y-sm">
+              <div class="bg-surface-container-highest rounded-xl p-md flex items-center justify-between border border-outline-variant">
+                <div>
+                  <p class="text-[10px] font-bold text-on-surface-variant uppercase mb-1">Score de Sévérité ACPR</p>
+                  <p class="font-headline-md text-headline-md font-bold" [class.text-risk-red]="selectedReclamation.priority === 'URGENT'" [class.text-warning-orange]="selectedReclamation.priority === 'HIGH'" [class.text-primary]="selectedReclamation.priority !== 'URGENT' && selectedReclamation.priority !== 'HIGH'">
+                    {{ selectedReclamation.priority === 'URGENT' ? '92/100' : (selectedReclamation.priority === 'HIGH' ? '78/100' : '45/100') }}
+                  </p>
+                </div>
+                <div class="relative h-12 w-12 shrink-0">
+                  <svg class="h-full w-full" viewbox="0 0 36 36">
+                    <path class="text-surface-variant" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="100, 100" stroke-width="4"></path>
+                    <path 
+                      [class.text-risk-red]="selectedReclamation.priority === 'URGENT'" 
+                      [class.text-warning-orange]="selectedReclamation.priority === 'HIGH'" 
+                      [class.text-primary]="selectedReclamation.priority !== 'URGENT' && selectedReclamation.priority !== 'HIGH'"
+                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" 
+                      fill="none" 
+                      stroke="currentColor" 
+                      [attr.stroke-dasharray]="selectedReclamation.priority === 'URGENT' ? '92, 100' : (selectedReclamation.priority === 'HIGH' ? '78, 100' : '45, 100')" 
+                      stroke-linecap="round" 
+                      stroke-width="4"
+                    ></path>
+                  </svg>
+                </div>
+              </div>
+              <div class="bg-white p-md rounded-xl border border-surface-border">
+                <div class="flex items-center justify-between">
+                  <p class="text-[10px] font-bold text-on-surface-variant uppercase">Délai légal de traitement restant</p>
+                  <span class="text-compliant-green text-[10px] font-bold">Conforme</span>
+                </div>
+                <p class="font-headline-sm text-headline-sm text-primary font-bold">42 Jours</p>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-      
-      <!-- Risk & Status Cards -->
-      <div class="space-y-sm">
-        <div class="bg-surface-container-highest rounded-xl p-md flex items-center justify-between border border-outline-variant">
-          <div>
-            <p class="text-[10px] font-bold text-on-surface-variant uppercase mb-1">Score de Risque ACPR</p>
-            <p class="font-headline-md text-headline-md text-risk-red">78/100</p>
-          </div>
-          <div class="relative h-12 w-12">
-            <svg class="h-full w-full" viewbox="0 0 36 36">
-              <path class="text-surface-variant" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="100, 100" stroke-width="4"></path>
-              <path class="text-risk-red" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="78, 100" stroke-linecap="round" stroke-width="4"></path>
-            </svg>
-          </div>
+      } @else {
+        <div class="bg-white border border-surface-border rounded-xl p-lg text-center text-on-surface-variant/50 py-20">
+          Sélectionnez un dossier de réclamation dans la liste de gauche pour en visualiser le suivi ACPR.
         </div>
-        <div class="bg-white p-md rounded-xl border border-surface-border">
-          <div class="flex items-center justify-between">
-            <p class="text-[10px] font-bold text-on-surface-variant uppercase">Délai de réponse moyen</p>
-            <span class="text-compliant-green text-[10px] font-bold">▲ 12%</span>
-          </div>
-          <p class="font-headline-sm text-headline-sm text-primary">2.4 Jours</p>
-        </div>
-      </div>
+      }
     </div>
   </div>
 </div>
+
+<!-- Nouvelle Reclamation Modal Backdrop & Dialog -->
+@if (showCreateModal) {
+  <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex justify-center items-center p-md animate-fade-in">
+    <div class="bg-white border border-outline-variant rounded-2xl shadow-2xl w-full max-w-md flex flex-col overflow-hidden animate-scale-in">
+      <!-- Modal Header -->
+      <div class="px-lg py-md border-b border-surface-border bg-surface-container-low flex justify-between items-center shrink-0">
+        <div>
+          <p class="text-[10px] font-bold text-secondary uppercase tracking-[0.15em]">Registre des plaintes ACPR</p>
+          <h3 class="font-headline-sm text-headline-sm text-primary font-bold mt-0.5">Enregistrer une Réclamation</h3>
+        </div>
+        <button (click)="closeCreateModal()" class="p-2 text-on-surface-variant hover:bg-surface-container-high rounded-full transition-colors">
+          <span class="material-symbols-outlined text-[20px]" data-icon="close">close</span>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <form (submit)="submitReclamation(); $event.preventDefault();" class="p-lg space-y-md overflow-y-auto">
+        <div class="flex flex-col gap-xs">
+          <label class="text-[10px] font-bold text-primary uppercase">Client Concerné <span class="text-risk-red">*</span></label>
+          <select [(ngModel)]="newRecla.client_id" name="client_id" required class="border border-outline-variant rounded-lg p-sm bg-white text-sm focus:outline-none focus:border-secondary">
+            @for (c of clients; track c.id) {
+              <option [value]="c.id">{{ c.type === 'PHYSIQUE' ? (c.prenom + ' ' + c.nom) : c.raison_sociale }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label class="text-[10px] font-bold text-primary uppercase">Objet / Motif de la Plainte <span class="text-risk-red">*</span></label>
+          <input type="text" [(ngModel)]="newRecla.subject" name="subject" required class="border border-outline-variant rounded-lg p-sm focus:outline-none focus:border-secondary bg-white text-sm" placeholder="Ex: Contestation de prélèvement" />
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label class="text-[10px] font-bold text-primary uppercase">Description détaillée <span class="text-risk-red">*</span></label>
+          <textarea [(ngModel)]="newRecla.description" name="description" required class="border border-outline-variant rounded-lg p-sm focus:outline-none focus:border-secondary bg-white text-sm h-28" placeholder="Expliquez la contestation en détail..."></textarea>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label class="text-[10px] font-bold text-primary uppercase">Priorité</label>
+          <select [(ngModel)]="newRecla.priority" name="priority" class="border border-outline-variant rounded-lg p-sm bg-white text-sm focus:outline-none focus:border-secondary">
+            <option value="LOW">Faible</option>
+            <option value="MEDIUM">Moyenne</option>
+            <option value="HIGH">Élevée</option>
+            <option value="URGENT">Urgent</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label class="text-[10px] font-bold text-primary uppercase">Expert Assigné</label>
+          <input type="text" [(ngModel)]="newRecla.assigned_to" name="assigned_to" class="border border-outline-variant rounded-lg p-sm bg-white text-sm" />
+        </div>
+
+        <!-- Action buttons -->
+        <div class="flex justify-end gap-sm pt-md border-t border-surface-border">
+          <button type="button" (click)="closeCreateModal()" class="px-4 py-2 border border-outline-variant rounded-full text-xs font-semibold hover:bg-surface-container-high transition-colors">Annuler</button>
+          <button type="submit" class="px-5 py-2 bg-primary text-white rounded-full text-xs font-bold hover:opacity-90 transition-opacity">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
